@@ -1,0 +1,155 @@
+export type Modality = "text" | "image" | "audio" | "video" | "pdf" | (string & {});
+
+export type Cost = {
+  input: number | null;
+  output: number | null;
+  reasoning: number | null;
+  cacheRead: number | null;
+  cacheWrite: number | null;
+  inputAudio: number | null;
+  outputAudio: number | null;
+};
+
+export type ArenaEntry = {
+  category: string;
+  elo: number | null;
+  winRate: number | null;
+  rank: number | null;
+};
+
+export type OpenRouterInfo = {
+  id: string;
+  name: string;
+  description: string | null;
+  created: string | null;
+  tokenizer: string | null;
+  instructType: string | null;
+  modality: string | null;
+  supportedParameters: string[];
+  moderated: boolean | null;
+  maxCompletion: number | null;
+  contextLength: number | null;
+  huggingFace: string | null;
+  expiration: string | null;
+  pricing: {
+    prompt: number | null;
+    completion: number | null;
+    cacheRead: number | null;
+    cacheWrite: number | null;
+    reasoning: number | null;
+    image: number | null;
+    audio: number | null;
+    webSearch: number | null;
+  };
+  aa: { intelligence: number | null; coding: number | null; agentic: number | null } | null;
+  arena: ArenaEntry[];
+};
+
+export type Model = {
+  id: string;
+  name: string;
+  lab: string;
+  family: string | null;
+  description: string | null;
+  type: string;
+  status: string | null;
+  attachment: boolean | null;
+  reasoning: boolean | null;
+  reasoningOptions: string[];
+  toolCall: boolean | null;
+  structuredOutput: boolean | null;
+  temperature: boolean | null;
+  interleaved: string | boolean | null;
+  openWeights: boolean | null;
+  input: Modality[];
+  output: Modality[];
+  context: number | null;
+  inputLimit: number | null;
+  outputLimit: number | null;
+  cost: Cost;
+  over200k: Cost | null;
+  tiers: { size: number | null; input: number | null; output: number | null }[];
+  modes: { name: string; input: number | null; output: number | null }[];
+  knowledge: string | null;
+  releaseDate: string | null;
+  lastUpdated: string | null;
+  primaryProvider: string;
+  providers: string[];
+  offeringCount: number;
+  lowestInput: number | null;
+  intelligence: number | null;
+  coding: number | null;
+  agentic: number | null;
+  arenaElo: number | null;
+  openrouter: OpenRouterInfo | null;
+};
+
+export type Offering = {
+  providerId: string;
+  modelId: string;
+  family: string | null;
+  type: string;
+  status: string | null;
+  attachment: boolean | null;
+  reasoning: boolean | null;
+  reasoningOptions: string[];
+  toolCall: boolean | null;
+  structuredOutput: boolean | null;
+  temperature: boolean | null;
+  interleaved: string | boolean | null;
+  openWeights: boolean | null;
+  input: Modality[];
+  output: Modality[];
+  context: number | null;
+  inputLimit: number | null;
+  outputLimit: number | null;
+  cost: Cost;
+  over200k: Cost | null;
+  tiers: { size: number | null; input: number | null; output: number | null }[];
+  modes: { name: string; input: number | null; output: number | null }[];
+  knowledge: string | null;
+  releaseDate: string | null;
+  lastUpdated: string | null;
+};
+
+export type Lab = {
+  id: string;
+  name: string;
+  logo: boolean;
+  modelCount: number;
+  openCount: number;
+  providerCount: number;
+  latest: string | null;
+};
+
+export type Provider = {
+  id: string;
+  name: string;
+  doc: string | null;
+  npm: string | null;
+  env: string[];
+  api: string | null;
+  logo: boolean;
+  modelCount: number;
+  labCount: number;
+};
+
+export type Catalog = {
+  generatedAt: string;
+  sources: { modelsDev: string; openRouter: string };
+  labs: Lab[];
+  providers: Provider[];
+  models: Model[];
+};
+
+/** A brand as the client sees it: enough to draw a logo tile. */
+export type Brand = { id: string; name: string; logo: boolean };
+
+/** The slice of a model the directory table needs. */
+export type ModelRow = Omit<
+  Model,
+  "description" | "openrouter" | "tiers" | "modes" | "over200k" | "reasoningOptions" | "providers"
+> & {
+  providers: string[];
+  providerCount: number;
+};
