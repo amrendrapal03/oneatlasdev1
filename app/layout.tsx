@@ -31,6 +31,13 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" suppressHydrationWarning className={`${sans.variable} ${mono.variable} ${serif.variable}`}>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){if(typeof window==='undefined')return;var o=window.fetch;window.fetch=function(i,n){var r=typeof i==='string'?i:(i instanceof URL?i.href:(i&&i.url?i.url:String(i)));if(r&&r.indexOf('_rsc=')!==-1){try{var a=new URL(r,window.location.href);var p=a.pathname;if(!p.endsWith('.txt')){if(!p.endsWith('/'))p+='/';a.pathname=p+'index.txt';var u=a.toString();if(typeof i==='string'){i=u;}else if(i instanceof URL){i=new URL(u);}else if(typeof Request!=='undefined'&&i instanceof Request){i=new Request(u,i);}else{i=u;}}}catch(e){}}return o.call(this,i,n);};})();`,
+          }}
+        />
+      </head>
       <body suppressHydrationWarning>
         <a
           href="#main"
