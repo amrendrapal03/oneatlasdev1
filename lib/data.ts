@@ -121,5 +121,6 @@ export function snapshotDate() {
     month: "short",
     day: "numeric",
     year: "numeric",
+    timeZone: "UTC",
   });
 }
