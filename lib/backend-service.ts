@@ -63,7 +63,7 @@ function mapModelRow(row: Record<string, unknown>): Model {
     coding: row.coding != null ? Number(row.coding) : null,
     agentic: row.agentic != null ? Number(row.agentic) : null,
     arenaElo: row.arena_elo != null ? Number(row.arena_elo) : null,
-    openrouter: (row.openrouter as Model["openrouter"]) || null,
+    metadata: (row.metadata as Model["metadata"]) || (row.openrouter as Model["metadata"]) || null,
   };
 }
 

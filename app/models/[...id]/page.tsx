@@ -76,7 +76,7 @@ export default async function ModelPage({ params }: { params: Promise<Params> })
   const all = listModels();
   const lab = labBrand(model.lab);
   const offerings = offeringsFor(model.id);
-  const or = model.openrouter;
+  const meta = model.metadata;
   const positions = positionsOf(all, model.id);
   const siblings = all
     .filter((item) => item.id !== model.id && (item.family && item.family === model.family ? true : item.lab === model.lab))
@@ -122,10 +122,10 @@ export default async function ModelPage({ params }: { params: Promise<Params> })
         </a>
       </header>
 
-      {model.description || or?.description ? (
+      {model.description || meta?.description ? (
         <div className="mt-5 max-w-3xl space-y-2 text-[0.92rem] leading-relaxed text-ink-2">
           {model.description ? <p>{model.description}</p> : null}
-          {or?.description && or.description !== model.description ? <p className="text-muted">{or.description}</p> : null}
+          {meta?.description && meta.description !== model.description ? <p className="text-muted">{meta.description}</p> : null}
         </div>
       ) : null}
 
@@ -161,7 +161,7 @@ export default async function ModelPage({ params }: { params: Promise<Params> })
                 detail={typeof model.interleaved === "string" ? `Field: ${model.interleaved}` : undefined}
               />
               <Capability label="Open weights" value={model.openWeights} />
-              <Capability label="Moderated" value={or?.moderated ?? null} />
+              <Capability label="Moderated" value={meta?.moderated ?? null} />
             </div>
             <div className="grid gap-px border-t border-hairline bg-hairline sm:grid-cols-2">
               <ModalityBlock label="Input" list={model.input} />
@@ -170,7 +170,7 @@ export default async function ModelPage({ params }: { params: Promise<Params> })
           </Section>
 
           <Section id="benchmarks" title="Benchmarks" note="Published scores and Design Arena Elo">
-            {model.intelligence === null && model.coding === null && model.agentic === null && !or?.arena.length ? (
+            {model.intelligence === null && model.coding === null && model.agentic === null && !meta?.arena.length ? (
               <p className="px-5 py-6 text-[0.86rem] text-muted">No published benchmark scores for this model yet.</p>
             ) : (
               <>
@@ -191,7 +191,7 @@ export default async function ModelPage({ params }: { params: Promise<Params> })
                     );
                   })}
                 </ul>
-                {or?.arena.length ? (
+                {meta?.arena.length ? (
                   <div className="overflow-x-auto border-t border-hairline">
                     <table className="w-full min-w-[34rem] text-[0.82rem]">
                       <thead>
@@ -203,7 +203,7 @@ export default async function ModelPage({ params }: { params: Promise<Params> })
                         </tr>
                       </thead>
                       <tbody>
-                        {[...or.arena]
+                        {[...meta.arena]
                           .sort((a, b) => (b.elo ?? 0) - (a.elo ?? 0))
                           .map((entry) => (
                             <tr key={entry.category} className="border-t border-hairline">
@@ -264,34 +264,34 @@ export default async function ModelPage({ params }: { params: Promise<Params> })
             />
           </Section>
 
-          {or ? (
+          {meta ? (
             <Section title="API details">
               <SpecList
                 items={[
-                  { label: "First listed", value: formatDate(or.created) },
-                  { label: "Tokenizer", value: or.tokenizer ?? "—" },
-                  { label: "Instruct type", value: or.instructType ?? "—" },
-                  { label: "Modality", value: <span className="mono text-[0.76rem]">{or.modality ?? "—"}</span> },
-                  { label: "Max completion", value: formatInteger(or.maxCompletion) },
-                  { label: "Web search", value: or.pricing.webSearch === null ? "—" : `$${or.pricing.webSearch} per request` },
+                  { label: "First listed", value: formatDate(meta.created) },
+                  { label: "Tokenizer", value: meta.tokenizer ?? "—" },
+                  { label: "Instruct type", value: meta.instructType ?? "—" },
+                  { label: "Modality", value: <span className="mono text-[0.76rem]">{meta.modality ?? "—"}</span> },
+                  { label: "Max completion", value: formatInteger(meta.maxCompletion) },
+                  { label: "Web search", value: meta.pricing.webSearch === null ? "—" : `$${meta.pricing.webSearch} per request` },
                   {
                     label: "Hugging Face",
-                    value: or.huggingFace ? (
-                      <a href={`https://huggingface.co/${or.huggingFace}`} className="link mono text-[0.76rem]" rel="noopener">
-                        {or.huggingFace}
+                    value: meta.huggingFace ? (
+                      <a href={`https://huggingface.co/${meta.huggingFace}`} className="link mono text-[0.76rem]" rel="noopener">
+                        {meta.huggingFace}
                       </a>
                     ) : (
                       "—"
                     ),
                   },
-                  ...(or.expiration ? [{ label: "Expires", value: formatDate(or.expiration) }] : []),
+                  ...(meta.expiration ? [{ label: "Expires", value: formatDate(meta.expiration) }] : []),
                 ]}
               />
-              {or.supportedParameters.length ? (
+              {meta.supportedParameters.length ? (
                 <div className="border-t border-hairline px-4 py-3 md:px-5">
                   <p className="text-[0.74rem] text-muted">Supported parameters</p>
                   <div className="mt-2 flex flex-wrap gap-1">
-                    {or.supportedParameters.map((param) => (
+                    {meta.supportedParameters.map((param) => (
                       <code key={param} className="rounded-md bg-sunken px-1.5 py-0.5 font-mono text-[0.68rem] text-ink-2">
                         {param}
                       </code>

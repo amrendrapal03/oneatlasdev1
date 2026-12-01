@@ -1,0 +1,390 @@
+#!/usr/bin/env node
+/**
+ * OneAtlas First-Party Data Pipeline
+ *
+ * Fetches model listings directly from first-party lab APIs and public
+ * open-weights registries (no third-party aggregator portals).
+ *
+ * Usage:
+ *   node scripts/build-pipeline.mjs            # Update data/catalog.json
+ *   node scripts/build-pipeline.mjs --dry-run  # Preview changes without writing
+ *
+ * Optional environment variables (.env.local):
+ *   OPENAI_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY,
+ *   MISTRAL_API_KEY, XAI_API_KEY, DEEPSEEK_API_KEY,
+ *   GROQ_API_KEY, TOGETHER_API_KEY
+ */
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, "..");
+const CATALOG_PATH = path.join(ROOT, "data", "catalog.json");
+const isDryRun = process.argv.includes("--dry-run");
+
+// Load .env.local if present
+const envPath = path.join(ROOT, ".env.local");
+if (existsSync(envPath)) {
+  const content = readFileSync(envPath, "utf8");
+  for (const line of content.split("\n")) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const eqIdx = trimmed.indexOf("=");
+    if (eqIdx !== -1) {
+      const key = trimmed.slice(0, eqIdx).trim();
+      let val = trimmed.slice(eqIdx + 1).trim();
+      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+        val = val.slice(1, -1);
+      }
+      if (!process.env[key]) process.env[key] = val;
+    }
+  }
+}
+
+async function fetchJson(url, headers = {}) {
+  const res = await fetch(url, { headers });
+  if (!res.ok) {
+    throw new Error(`${url} -> HTTP ${res.status}`);
+  }
+  return res.json();
+}
+
+function makeDefaultModel({ id, name, lab, primaryProvider, openWeights = false, releaseDate = null, description = null, context = null, outputLimit = null, huggingFace = null }) {
+  return {
+    id,
+    name,
+    lab,
+    family: null,
+    description,
+    type: "chat",
+    status: null,
+    attachment: false,
+    reasoning: false,
+    reasoningOptions: [],
+    toolCall: true,
+    structuredOutput: false,
+    temperature: true,
+    interleaved: null,
+    openWeights,
+    input: ["text"],
+    output: ["text"],
+    context,
+    inputLimit: null,
+    outputLimit,
+    cost: {
+      input: null,
+      output: null,
+      reasoning: null,
+      cacheRead: null,
+      cacheWrite: null,
+      inputAudio: null,
+      outputAudio: null,
+    },
+    over200k: null,
+    tiers: [],
+    modes: [],
+    knowledge: null,
+    releaseDate,
+    lastUpdated: new Date().toISOString().slice(0, 10),
+    primaryProvider,
+    providers: [primaryProvider],
+    offeringCount: 1,
+    lowestInput: null,
+    intelligence: null,
+    coding: null,
+    agentic: null,
+    arenaElo: null,
+    metadata: huggingFace
+      ? {
+          id,
+          name,
+          description,
+          created: releaseDate,
+          tokenizer: null,
+          instructType: null,
+          modality: "text->text",
+          supportedParameters: [],
+          moderated: null,
+          maxCompletion: outputLimit,
+          contextLength: context,
+          huggingFace,
+          expiration: null,
+          pricing: {
+            prompt: null,
+            completion: null,
+            cacheRead: null,
+            cacheWrite: null,
+            reasoning: null,
+            image: null,
+            audio: null,
+            webSearch: null,
+          },
+          aa: null,
+          arena: [],
+        }
+      : null,
+  };
+}
+
+/**
+ * First-party lab & provider connectors.
+ * Each connector returns normalized model stubs from official endpoints.
+ */
+const CONNECTORS = [
+  {
+    name: "OpenAI",
+    envKey: "OPENAI_API_KEY",
+    async fetch() {
+      const json = await fetchJson("https://api.openai.com/v1/models", {
+        Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
+      });
+      return (json.data || []).map((m) =>
+        makeDefaultModel({
+          id: `openai/${m.id}`,
+          name: m.id,
+          lab: "openai",
+          primaryProvider: "openai",
+          releaseDate: m.created ? new Date(m.created * 1000).toISOString().slice(0, 10) : null,
+        })
+      );
+    },
+  },
+  {
+    name: "Anthropic",
+    envKey: "ANTHROPIC_API_KEY",
+    async fetch() {
+      const json = await fetchJson("https://api.anthropic.com/v1/models", {
+        "x-api-key": process.env.ANTHROPIC_API_KEY,
+        "anthropic-version": "2023-06-01",
+      });
+      return (json.data || []).map((m) =>
+        makeDefaultModel({
+          id: `anthropic/${m.id}`,
+          name: m.display_name || m.id,
+          lab: "anthropic",
+          primaryProvider: "anthropic",
+          releaseDate: m.created_at ? m.created_at.slice(0, 10) : null,
+        })
+      );
+    },
+  },
+  {
+    name: "Google Gemini",
+    envKey: "GEMINI_API_KEY",
+    async fetch() {
+      const json = await fetchJson(`https://generativelanguage.googleapis.com/v1beta/models?key=${process.env.GEMINI_API_KEY}`);
+      return (json.models || []).map((m) => {
+        const shortId = (m.name || "").replace(/^models\//, "");
+        return makeDefaultModel({
+          id: `google/${shortId}`,
+          name: m.displayName || shortId,
+          lab: "google",
+          primaryProvider: "google",
+          description: m.description || null,
+          context: m.inputTokenLimit || null,
+          outputLimit: m.outputTokenLimit || null,
+        });
+      });
+    },
+  },
+  {
+    name: "Mistral",
+    envKey: "MISTRAL_API_KEY",
+    async fetch() {
+      const json = await fetchJson("https://api.mistral.ai/v1/models", {
+        Authorization: `Bearer ${process.env.MISTRAL_API_KEY}`,
+      });
+      return (json.data || []).map((m) =>
+        makeDefaultModel({
+          id: `mistral/${m.id}`,
+          name: m.name || m.id,
+          lab: "mistral",
+          primaryProvider: "mistral",
+          description: m.description || null,
+          context: m.max_context_length || null,
+        })
+      );
+    },
+  },
+  {
+    name: "xAI",
+    envKey: "XAI_API_KEY",
+    async fetch() {
+      const json = await fetchJson("https://api.x.ai/v1/models", {
+        Authorization: `Bearer ${process.env.XAI_API_KEY}`,
+      });
+      return (json.data || []).map((m) =>
+        makeDefaultModel({
+          id: `xai/${m.id}`,
+          name: m.id,
+          lab: "xai",
+          primaryProvider: "xai",
+          releaseDate: m.created ? new Date(m.created * 1000).toISOString().slice(0, 10) : null,
+        })
+      );
+    },
+  },
+  {
+    name: "DeepSeek",
+    envKey: "DEEPSEEK_API_KEY",
+    async fetch() {
+      const json = await fetchJson("https://api.deepseek.com/models", {
+        Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}`,
+      });
+      return (json.data || []).map((m) =>
+        makeDefaultModel({
+          id: `deepseek/${m.id}`,
+          name: m.id,
+          lab: "deepseek",
+          primaryProvider: "deepseek",
+          openWeights: true,
+        })
+      );
+    },
+  },
+  {
+    name: "Groq",
+    envKey: "GROQ_API_KEY",
+    async fetch() {
+      const json = await fetchJson("https://api.groq.com/openai/v1/models", {
+        Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+      });
+      return (json.data || []).map((m) =>
+        makeDefaultModel({
+          id: m.id.includes("/") ? m.id : `groq/${m.id}`,
+          name: m.id,
+          lab: (m.owned_by || "groq").toLowerCase(),
+          primaryProvider: "groq",
+          context: m.context_window || null,
+        })
+      );
+    },
+  },
+  {
+    name: "Together AI",
+    envKey: "TOGETHER_API_KEY",
+    async fetch() {
+      const json = await fetchJson("https://api.together.xyz/v1/models", {
+        Authorization: `Bearer ${process.env.TOGETHER_API_KEY}`,
+      });
+      return (Array.isArray(json) ? json : json.data || []).map((m) =>
+        makeDefaultModel({
+          id: m.id,
+          name: m.display_name || m.id,
+          lab: (m.organization || m.id.split("/")[0] || "together").toLowerCase(),
+          primaryProvider: "together",
+          openWeights: true,
+          context: m.context_length || null,
+        })
+      );
+    },
+  },
+  {
+    name: "Hugging Face Hub (Public Open-Weights)",
+    envKey: null,
+    async fetch() {
+      const models = await fetchJson(
+        "https://huggingface.co/api/models?pipeline_tag=text-generation&sort=trendingScore&direction=-1&limit=25"
+      );
+      return (Array.isArray(models) ? models : []).map((m) => {
+        const [org = "huggingface", slug = m.id] = (m.id || "").split("/");
+        return makeDefaultModel({
+          id: m.id,
+          name: slug,
+          lab: org.toLowerCase(),
+          primaryProvider: "huggingface",
+          openWeights: true,
+          releaseDate: m.createdAt ? m.createdAt.slice(0, 10) : null,
+          huggingFace: m.id,
+        });
+      });
+    },
+  },
+];
+
+async function runPipeline() {
+  console.log(`\n🔄 Running OneAtlas first-party pipeline${isDryRun ? " (dry-run)" : ""}...\n`);
+
+  const catalog = JSON.parse(readFileSync(CATALOG_PATH, "utf8"));
+  const modelMap = new Map(catalog.models.map((m) => [m.id, m]));
+  const labSet = new Set(catalog.labs.map((l) => l.id));
+
+  let fetchedTotal = 0;
+  let addedCount = 0;
+  let updatedCount = 0;
+
+  for (const connector of CONNECTORS) {
+    if (connector.envKey && !process.env[connector.envKey]) {
+      console.log(`⏭️  Skipping ${connector.name} (${connector.envKey} not set)`);
+      continue;
+    }
+
+    try {
+      const items = await connector.fetch();
+      fetchedTotal += items.length;
+      let localAdded = 0;
+      let localUpdated = 0;
+
+      for (const item of items) {
+        if (!labSet.has(item.lab)) {
+          continue; // Only attach to known labs unless explicitly added to labs registry
+        }
+        const existing = modelMap.get(item.id);
+        if (!existing) {
+          modelMap.set(item.id, item);
+          addedCount++;
+          localAdded++;
+        } else {
+          let changed = false;
+          if (!existing.providers.includes(item.primaryProvider)) {
+            existing.providers.push(item.primaryProvider);
+            existing.offeringCount = Math.max(existing.offeringCount, existing.providers.length);
+            changed = true;
+          }
+          if (!existing.context && item.context) {
+            existing.context = item.context;
+            changed = true;
+          }
+          if (!existing.outputLimit && item.outputLimit) {
+            existing.outputLimit = item.outputLimit;
+            changed = true;
+          }
+          if (changed) {
+            existing.lastUpdated = new Date().toISOString().slice(0, 10);
+            updatedCount++;
+            localUpdated++;
+          }
+        }
+      }
+
+      console.log(`✅ ${connector.name}: fetched ${items.length} (+${localAdded} new, ${localUpdated} updated)`);
+    } catch (err) {
+      console.warn(`⚠️  ${connector.name} failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  catalog.models = [...modelMap.values()];
+  catalog.generatedAt = new Date().toISOString();
+
+  // Recompute lab counts
+  for (const lab of catalog.labs) {
+    const labModels = catalog.models.filter((m) => m.lab === lab.id);
+    lab.modelCount = labModels.length;
+    lab.openCount = labModels.filter((m) => m.openWeights).length;
+  }
+
+  console.log(`\n📊 Pipeline summary: ${fetchedTotal} fetched, +${addedCount} added, ${updatedCount} updated (total: ${catalog.models.length} models).`);
+
+  if (!isDryRun) {
+    writeFileSync(CATALOG_PATH, JSON.stringify(catalog));
+    console.log(`💾 Wrote updated catalog to data/catalog.json (${catalog.generatedAt}).`);
+  } else {
+    console.log("🧪 Dry-run complete — no files modified.");
+  }
+}
+
+runPipeline().catch((err) => {
+  console.error("Pipeline error:", err);
+  process.exit(1);
+});

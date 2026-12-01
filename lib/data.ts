@@ -3,7 +3,7 @@ import path from "node:path";
 import type { Brand, Catalog, Lab, Model, ModelRow, Offering, Provider } from "@/lib/types";
 
 /*
- * Server-only access to the synced catalog. `npm run sync` refreshes the JSON files.
+ * Server-only access to the catalog. `npm run pipeline` refreshes the JSON files.
  */
 
 let catalog: Catalog | null = null;
@@ -103,7 +103,7 @@ export function orderProviders(model: Model) {
 export function toRow(model: Model): ModelRow {
   const row = { ...model } as Record<string, unknown>;
   delete row.description;
-  delete row.openrouter;
+  delete row.metadata;
   delete row.tiers;
   delete row.modes;
   delete row.over200k;

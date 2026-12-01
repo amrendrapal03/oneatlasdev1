@@ -111,11 +111,14 @@ async function runMigration() {
       coding NUMERIC,
       agentic NUMERIC,
       arena_elo NUMERIC,
-      openrouter JSONB,
+      metadata JSONB,
       created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
   `;
+
+  await sql`ALTER TABLE oneatlas.models ADD COLUMN IF NOT EXISTS metadata JSONB;`;
+  await sql`ALTER TABLE oneatlas.models DROP COLUMN IF EXISTS openrouter;`;
 
   // 4. Offerings Table
   await sql`
@@ -228,7 +231,7 @@ async function seedData() {
         reasoning_options, tool_call, structured_output, temperature, interleaved,
         open_weights, input, output, context, input_limit, output_limit, cost,
         over200k, tiers, modes, knowledge, release_date, last_updated, primary_provider,
-        providers, offering_count, lowest_input, intelligence, coding, agentic, arena_elo, openrouter, updated_at
+        providers, offering_count, lowest_input, intelligence, coding, agentic, arena_elo, metadata, updated_at
       )
       SELECT
         elem->>'id',
@@ -266,7 +269,7 @@ async function seedData() {
         (elem->>'coding')::numeric,
         (elem->>'agentic')::numeric,
         (elem->>'arenaElo')::numeric,
-        elem->'openrouter',
+        elem->'metadata',
         now()
       FROM jsonb_array_elements(${JSON.stringify(chunk)}::jsonb) AS elem
       ON CONFLICT (id) DO UPDATE SET
@@ -304,7 +307,7 @@ async function seedData() {
         coding = EXCLUDED.coding,
         agentic = EXCLUDED.agentic,
         arena_elo = EXCLUDED.arena_elo,
-        openrouter = EXCLUDED.openrouter,
+        metadata = EXCLUDED.metadata,
         updated_at = now();
     `;
     console.log(`  Seeded ${Math.min(i + CHUNK_SIZE, catalog.models.length)}/${catalog.models.length} models`);

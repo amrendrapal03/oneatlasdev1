@@ -17,7 +17,7 @@ export type ArenaEntry = {
   rank: number | null;
 };
 
-export type OpenRouterInfo = {
+export type ModelMetadata = {
   id: string;
   name: string;
   description: string | null;
@@ -81,7 +81,7 @@ export type Model = {
   coding: number | null;
   agentic: number | null;
   arenaElo: number | null;
-  openrouter: OpenRouterInfo | null;
+  metadata: ModelMetadata | null;
 };
 
 export type Offering = {
@@ -136,7 +136,6 @@ export type Provider = {
 
 export type Catalog = {
   generatedAt: string;
-  sources: { modelsDev: string; openRouter: string };
   labs: Lab[];
   providers: Provider[];
   models: Model[];
@@ -148,7 +147,7 @@ export type Brand = { id: string; name: string; logo: boolean };
 /** The slice of a model the directory table needs. */
 export type ModelRow = Omit<
   Model,
-  "description" | "openrouter" | "tiers" | "modes" | "over200k" | "reasoningOptions" | "providers"
+  "description" | "metadata" | "tiers" | "modes" | "over200k" | "reasoningOptions" | "providers"
 > & {
   providers: string[];
   providerCount: number;

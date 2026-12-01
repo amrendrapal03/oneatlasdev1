@@ -91,7 +91,7 @@ export function arenaKey(category: string) {
 export function arenaBenchmarks(models: readonly Model[]): (Benchmark & { category: string; count: number })[] {
   const counts = new Map<string, number>();
   for (const model of models) {
-    for (const entry of model.openrouter?.arena ?? []) {
+    for (const entry of model.metadata?.arena ?? []) {
       if (entry.elo !== null) counts.set(entry.category, (counts.get(entry.category) ?? 0) + 1);
     }
   }
@@ -115,10 +115,10 @@ export function scoreOf(model: Model, key: string): number | null {
   if (key === "coding") return model.coding;
   if (key === "agentic") return model.agentic;
   if (key === "arena") return model.arenaElo;
-  const entry = model.openrouter?.arena.find((item) => arenaKey(item.category) === key);
+  const entry = model.metadata?.arena.find((item) => arenaKey(item.category) === key);
   return entry?.elo ?? null;
 }
 
 export function arenaEntry(model: Model, key: string) {
-  return model.openrouter?.arena.find((item) => arenaKey(item.category) === key) ?? null;
+  return model.metadata?.arena.find((item) => arenaKey(item.category) === key) ?? null;
 }
