@@ -24,14 +24,16 @@ export default function BenchmarksPage() {
     hint: `${bench.label} · ${bench.source}`,
     unit: bench.unit,
   }));
-  const rows: BenchRow[] = models.map((model) => ({
-    id: model.id,
-    name: model.name,
-    lab: model.lab,
-    scores: Object.fromEntries(defs.map((bench) => [bench.key, scoreOf(model, bench.key)])),
-    blended: blendedPrice(model.cost.input, model.cost.output),
-    providerCount: model.providers.length,
-  }));
+  const rows: BenchRow[] = models
+    .map((model) => ({
+      id: model.id,
+      name: model.name,
+      lab: model.lab,
+      scores: Object.fromEntries(defs.map((bench) => [bench.key, scoreOf(model, bench.key)])),
+      blended: blendedPrice(model.cost.input, model.cost.output),
+      providerCount: model.providers.length,
+    }))
+    .filter((row) => Object.values(row.scores).some((v) => v !== null));
 
   const summaries = INDEX_BENCHMARKS.map((bench) => {
     const scored = models
