@@ -5,7 +5,7 @@ import { listModels } from "@/lib/data";
 export const dynamic = "force-static";
 
 export function generateStaticParams() {
-  return listModels().map((m) => ({ id: m.id.split("/") }));
+  return listModels().slice(0, 1500).map((m) => ({ id: m.id.split("/") }));
 }
 
 export async function GET(
