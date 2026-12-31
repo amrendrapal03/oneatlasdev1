@@ -53,14 +53,18 @@ export function HeroInsights({
           </header>
           <div className="bars" role="img" aria-label={`Model releases per month: ${releases.map((month) => `${month.label} ${month.count}`).join(", ")}`}>
             {releases.map((month) => (
-              <span key={month.key} className="bar-col" title={`${month.label}: ${month.count}`}>
-                <span className={cn("bar", month === last && "bar-now", month.count === peak && "bar-peak")} style={{ height: `${Math.max(4, (month.count / peak) * 100)}%` }} />
+              <span key={month.key} className="bar-col flex flex-col items-center justify-end" title={`${month.label}: ${month.count}`}>
+                <span className="mb-0.5 text-[0.54rem] leading-none mono opacity-70">{month.count || ""}</span>
+                <span className={cn("bar w-full", month === last && "bar-now", month.count === peak && "bar-peak")} style={{ height: `${Math.max(4, (month.count / peak) * 100)}%` }} />
               </span>
             ))}
           </div>
-          <div className="mt-1.5 flex justify-between text-[0.66rem] opacity-60" aria-hidden="true">
-            <span>{releases[0]?.label}</span>
-            <span>{last?.label}</span>
+          <div className="mt-1.5 grid grid-cols-12 gap-1 text-center text-[0.56rem] opacity-65" aria-hidden="true">
+            {releases.map((month) => (
+              <span key={month.key} className="truncate">
+                {month.label.split(" ")[0]}
+              </span>
+            ))}
           </div>
         </section>
 
