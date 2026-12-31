@@ -338,6 +338,140 @@ function inheritFromClosestSibling(item, existingModels) {
   };
 }
 
+async function syncAnthropicOfficialPricing(modelMap, changes, today) {
+  try {
+    const res = await fetch("https://docs.anthropic.com/en/docs/about-claude/pricing.md");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const md = await res.text();
+    let updated = 0;
+
+    const parseUsd = (cell) => {
+      const m = cell.match(/\$(\d+(?:\.\d+)?)/);
+      return m ? Number.parseFloat(m[1]) : null;
+    };
+
+    for (const line of md.split("\n")) {
+      if (!line.startsWith("|")) continue;
+      const cols = line.split("|").map((c) => c.trim()).filter(Boolean);
+      if (cols.length < 6) continue;
+      const rawName = cols[0];
+      if (/^model$/i.test(rawName) || /^:?-+$/.test(rawName)) continue;
+      if (/prompts over/i.test(rawName)) continue;
+
+      const cleanName = rawName.replace(/\s*\([^)]*\)/g, "").trim().toLowerCase();
+      const input = parseUsd(cols[1]);
+      const cacheWrite = parseUsd(cols[2]);
+      const cacheRead = parseUsd(cols[4]);
+      const output = parseUsd(cols[5]);
+      if (input == null || output == null) continue;
+
+      const isRetired = /retired/i.test(rawName);
+      for (const m of modelMap.values()) {
+        if (m.lab !== "anthropic" || m.id.includes(":")) continue;
+        if (m.name.toLowerCase() !== cleanName) continue;
+
+        let changed = false;
+        if (m.cost?.input !== input || m.cost?.output !== output) {
+          if (m.cost?.input != null) {
+            changes.push({
+              id: `${today}-price-${m.id}`,
+              date: today,
+              type: "price_change",
+              modelId: m.id,
+              modelName: m.name,
+              lab: m.lab,
+              summary: "Official Anthropic pricing updated",
+              before: `$${m.cost.input}/$${m.cost.output}`,
+              after: `$${input}/$${output}`,
+            });
+          }
+          m.cost = { ...m.cost, input, output, cacheRead: cacheRead ?? m.cost?.cacheRead ?? null, cacheWrite: cacheWrite ?? m.cost?.cacheWrite ?? null };
+          changed = true;
+        }
+        if (isRetired && m.status !== "deprecated") {
+          m.status = "deprecated";
+          changes.push({
+            id: `${today}-dep-${m.id}`,
+            date: today,
+            type: "deprecated",
+            modelId: m.id,
+            modelName: m.name,
+            lab: m.lab,
+            summary: "Marked retired in official Anthropic pricing docs",
+            before: "active",
+            after: "deprecated",
+          });
+          changed = true;
+        }
+        if (changed) {
+          m.lastUpdated = today;
+          updated++;
+        }
+      }
+    }
+    console.log(`✅ Anthropic Official Pricing Docs: synced (${updated} updated)`);
+    return updated;
+  } catch (err) {
+    console.warn(`⚠️  Anthropic Official Pricing Docs failed: ${err instanceof Error ? err.message : String(err)}`);
+    return 0;
+  }
+}
+
+async function syncOpenLlmLeaderboard(modelMap) {
+  try {
+    const json = await fetchJson(
+      "https://datasets-server.huggingface.co/rows?dataset=open-llm-leaderboard%2Fcontents&config=default&split=train&offset=0&length=100"
+    );
+    let enriched = 0;
+    for (const entry of json.rows || []) {
+      const row = entry.row;
+      const hfId = typeof row?.fullname === "string" ? row.fullname : null;
+      if (!hfId) continue;
+      const m = modelMap.get(hfId) || modelMap.get(hfId.toLowerCase());
+      if (!m) continue;
+      m.metadata ??= {
+        id: m.id,
+        name: m.name,
+        description: m.description,
+        created: m.releaseDate,
+        tokenizer: null,
+        instructType: null,
+        modality: null,
+        supportedParameters: [],
+        moderated: null,
+        maxCompletion: m.outputLimit,
+        contextLength: m.context,
+        huggingFace: hfId,
+        expiration: null,
+        pricing: { prompt: null, completion: null, cacheRead: null, cacheWrite: null, reasoning: null, image: null, audio: null, webSearch: null },
+        aa: null,
+        arena: [],
+        domains: {},
+      };
+      m.metadata.domains ??= {};
+      let changed = false;
+      const mapFields = [
+        ["gpqa", row["GPQA"]],
+        ["math", row["MATH Lvl 5"]],
+        ["mmlu_pro", row["MMLU-PRO"]],
+        ["ifeval", row["IFEval"]],
+      ];
+      for (const [k, v] of mapFields) {
+        if (typeof v === "number" && m.metadata.domains[k] == null) {
+          m.metadata.domains[k] = Number(v.toFixed(2));
+          changed = true;
+        }
+      }
+      if (changed) enriched++;
+    }
+    console.log(`✅ Hugging Face Open LLM Leaderboard: enriched ${enriched} models`);
+    return enriched;
+  } catch (err) {
+    console.warn(`⚠️  Open LLM Leaderboard failed: ${err instanceof Error ? err.message : String(err)}`);
+    return 0;
+  }
+}
+
 async function runPipeline() {
   console.log(`\n🔄 Running OneAtlas first-party pipeline${isDryRun ? " (dry-run)" : ""}...\n`);
 
@@ -458,6 +592,9 @@ async function runPipeline() {
       console.warn(`⚠️  ${connector.name} failed: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
+
+  updatedCount += await syncAnthropicOfficialPricing(modelMap, changes, today);
+  updatedCount += await syncOpenLlmLeaderboard(modelMap);
 
   catalog.models = [...modelMap.values()];
   catalog.generatedAt = new Date().toISOString();
