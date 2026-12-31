@@ -1,5 +1,5 @@
 {
   "version": 1,
   "include": ["/oneatlas/svg/*", "/svg/*", "/logos/labs/*", "/models/*"],
-  "exclude": ["/_next/static/*"]
+  "exclude": ["/_next/static/*", "/models/", "/models/index.txt"]
 }

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ModelFallbackView } from "@/components/model-fallback";
 
 export const metadata: Metadata = {
-  title: "Model Details — OneAtlas",
+  title: "Model details",
   description: "AI model specifications, pricing, context limits, capabilities, and providers.",
 };
 

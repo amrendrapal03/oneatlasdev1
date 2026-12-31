@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import type { Brand, Catalog, Lab, Model, ModelRow, Offering, Provider } from "@/lib/types";
+import { niceName } from "@/lib/format";
+import type { Brand, Catalog, Lab, Model, Offering, Provider } from "@/lib/types";
 
 /*
  * Server-only access to the catalog. `npm run pipeline` refreshes the JSON files.
@@ -14,7 +15,10 @@ function readJson<T>(file: string): T {
 }
 
 export function getCatalog(): Catalog {
-  catalog ??= readJson<Catalog>("catalog.json");
+  if (!catalog) {
+    catalog = readJson<Catalog>("catalog.json");
+    for (const maker of [...catalog.labs, ...catalog.providers]) maker.name = niceName(maker.name);
+  }
   return catalog;
 }
 
@@ -90,7 +94,7 @@ export function labBrand(id: string): Brand {
 
 export function providerBrand(id: string): Brand {
   const provider = getProvider(id);
-  return { id, name: provider?.name ?? id, logo: provider?.logo ?? false };
+  return provider ? { id, name: provider.name, logo: provider.logo } : { id, name: getLab(id)?.name ?? id, logo: getLab(id)?.logo ?? false, unlisted: true };
 }
 
 /** The lab's own API first, then the providers that carry the most models. */
@@ -100,27 +104,7 @@ export function orderProviders(model: Model) {
   return [...model.providers].sort((a, b) => weight(b) - weight(a));
 }
 
-export function toRow(model: Model): ModelRow {
-  const row = { ...model } as Record<string, unknown>;
-  delete row.description;
-  delete row.metadata;
-  delete row.tiers;
-  delete row.modes;
-  delete row.over200k;
-  delete row.reasoningOptions;
-  return { ...(row as unknown as Omit<ModelRow, "providers" | "providerCount">), providers: orderProviders(model), providerCount: model.providers.length };
-}
-
 /** ISO date (YYYY-MM-DD) of the catalog snapshot. */
 export function snapshotDay() {
   return getCatalog().generatedAt.slice(0, 10);
-}
-
-export function snapshotDate() {
-  return new Date(getCatalog().generatedAt).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  });
 }
