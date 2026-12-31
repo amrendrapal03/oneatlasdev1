@@ -1,7 +1,7 @@
 # OneAtlas
 
 **Every AI model, compared.**  
-An open-source database and edge API of AI model specifications, pricing, context limits, capabilities, benchmarks, and self-hosted SVG logos—tracking **5,828 unique models** across **377 labs** and **470 providers**.
+An open-source database and edge API of AI model specifications, pricing, context limits, capabilities, benchmarks, and self-hosted SVG logos—tracking **5,524 unique models** across **369 labs** and **470 providers**.
 
 **Live Directory:** [https://oneatlas.dev](https://oneatlas.dev)  
 **API Docs:** [https://oneatlas.dev/docs](https://oneatlas.dev/docs)
@@ -10,7 +10,7 @@ An open-source database and edge API of AI model specifications, pricing, contex
 
 ## Overview
 
-- **Unified Catalog (`5,828` Models):** Provider-agnostic model specifications, context/output windows, modalities, and capabilities.
+- **Unified Catalog (`5,524` Models):** Provider-agnostic model specifications, context/output windows, modalities, and capabilities.
 - **Per-Provider Pricing & Offerings:** Side-by-side input/output token pricing and cache read/write rates across `470` providers.
 - **Benchmarks & Rankings:** Intelligence, Coding, Agentic, SWE-Bench, Terminal-Bench, GPQA, and domain benchmark comparisons.
 - **Zero-Auth Edge JSON API:** Fast, CORS-enabled JSON endpoints with edge filtering and pagination.
