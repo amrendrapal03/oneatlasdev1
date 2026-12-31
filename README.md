@@ -3,8 +3,8 @@
 **Every AI model, compared.**  
 An open-source database and edge API of AI model specifications, pricing, context limits, capabilities, benchmarks, and self-hosted SVG logos—tracking **5,828 unique models** across **377 labs** and **470 providers**.
 
-🌐 **Live Directory:** [https://oneatlas.dev](https://oneatlas.dev)  
-📖 **API Docs:** [https://oneatlas.dev/docs](https://oneatlas.dev/docs)
+**Live Directory:** [https://oneatlas.dev](https://oneatlas.dev)  
+**API Docs:** [https://oneatlas.dev/docs](https://oneatlas.dev/docs)
 
 ---
 
