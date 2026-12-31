@@ -102,6 +102,7 @@ curl https://oneatlas.dev/oneatlas/svg/deepseek.svg`}</pre>
 
       <div className="surface p-6 space-y-4">
         <h2 className="text-lg font-semibold text-ink">TypeScript SDK (<code className="mono">@oneatlas/models</code>)</h2>
+        <pre className="overflow-x-auto rounded-lg bg-sunken p-4 text-xs mono text-ink">{`npm install @oneatlas/models`}</pre>
         <pre className="overflow-x-auto rounded-lg bg-sunken p-4 text-xs mono text-ink">{`import { createClient } from "@oneatlas/models";
 
 const client = createClient("https://oneatlas.dev");
@@ -115,6 +116,16 @@ const { total, data } = await client.listModels({
 
 const gpt5 = await client.getModel("openai/gpt-5");
 const logo = client.getLabLogoUrl("openai");`}</pre>
+      </div>
+
+      <div className="surface p-6 space-y-3">
+        <h2 className="text-lg font-semibold text-ink">Open-Source Verification &amp; Contributing</h2>
+        <p className="text-sm text-muted">
+          All catalog data is stored in <code className="mono text-ink">data/catalog.json</code> and{" "}
+          <code className="mono text-ink">data/offerings.json</code>, sourced from <code className="mono">models.dev</code>,{" "}
+          <code className="mono">OpenRouter</code>, and <code className="mono">LiteLLM</code>. Every pull request runs{" "}
+          <code className="mono text-ink">npm run validate</code> to verify schema integrity, unique IDs, non-negative pricing, and logo assets.
+        </p>
       </div>
     </section>
   );

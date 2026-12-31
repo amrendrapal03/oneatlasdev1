@@ -8,6 +8,7 @@
     "build:api": "node scripts/build-api.mjs",
     "start": "next start",
     "lint": "eslint",
+    "validate": "node scripts/validate-catalog.mjs",
     "pipeline": "node scripts/build-pipeline.mjs",
     "db:setup": "node scripts/migrate-and-seed.mjs",
     "test": "node scripts/test-backend.mjs"
