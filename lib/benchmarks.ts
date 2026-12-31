@@ -1,6 +1,6 @@
 import type { Model } from "@/lib/types";
 
-export type BenchmarkSource = "Artificial Analysis" | "Design Arena" | "models.dev";
+export type BenchmarkSource = "Artificial Analysis" | "Design Arena" | "OneAtlas";
 
 export type Benchmark = {
   key: string;
@@ -60,7 +60,7 @@ export const DOMAIN_BENCHMARKS: Benchmark[] = [
     key: "terminal_bench",
     label: "Terminal-Bench",
     short: "Terminal",
-    source: "models.dev",
+    source: "OneAtlas",
     unit: "index",
     description: "End-to-end command-line & terminal agentic task completion score (%).",
     sourceUrl: MODELS_DEV_URL,
@@ -69,7 +69,7 @@ export const DOMAIN_BENCHMARKS: Benchmark[] = [
     key: "gpqa_diamond",
     label: "GPQA Diamond",
     short: "GPQA",
-    source: "models.dev",
+    source: "OneAtlas",
     unit: "index",
     description: "Graduate-level science reasoning accuracy (%).",
     sourceUrl: MODELS_DEV_URL,
@@ -78,7 +78,7 @@ export const DOMAIN_BENCHMARKS: Benchmark[] = [
     key: "swe_bench",
     label: "SWE-Bench",
     short: "SWE-Bench",
-    source: "models.dev",
+    source: "OneAtlas",
     unit: "index",
     description: "Real-world GitHub issue resolution rate (SWE-Bench Pro / Verified, %).",
     sourceUrl: MODELS_DEV_URL,
@@ -87,7 +87,7 @@ export const DOMAIN_BENCHMARKS: Benchmark[] = [
     key: "hle",
     label: "Humanity's Last Exam",
     short: "HLE",
-    source: "models.dev",
+    source: "OneAtlas",
     unit: "index",
     description: "Frontier multi-discipline academic reasoning score (%).",
     sourceUrl: MODELS_DEV_URL,

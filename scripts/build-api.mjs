@@ -19,7 +19,7 @@ const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://oneatlas.dev").re
 
 fs.mkdirSync(V1_DIR, { recursive: true });
 
-// Remove legacy models.dev-style files if present
+// Remove legacy root-level JSON files if present
 for (const legacy of ["api.json", "models.json", "catalog.json", "providers.json", "index.json"]) {
   const p = path.join(PUBLIC_DIR, legacy);
   if (fs.existsSync(p)) fs.unlinkSync(p);
