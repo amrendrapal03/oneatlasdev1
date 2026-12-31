@@ -582,6 +582,8 @@
 
   .part {
     margin-top: 4rem;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 520px;
   }
 
   .part-title {

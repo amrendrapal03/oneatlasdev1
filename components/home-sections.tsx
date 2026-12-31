@@ -1,9 +1,11 @@
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 import { CodeBlock } from "@/components/code-block";
-import { CostShapes } from "@/components/cost-shapes";
 import { Bill, ProviderLink } from "@/components/model-cells";
+
+const CostShapes = dynamic(() => import("@/components/cost-shapes").then((mod) => mod.CostShapes));
 import { DOMAIN_BENCHMARKS, INDEX_BENCHMARKS } from "@/lib/benchmarks";
 import { compareHref } from "@/lib/compare-href";
 import { listLabs, listModels, listProviders, snapshotDay } from "@/lib/data";
