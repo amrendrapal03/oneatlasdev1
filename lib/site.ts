@@ -8,7 +8,7 @@ export const NAV = [
 
 export const site = {
   name: "OneAtlas",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://oneatlas.dev",
   tagline: "Every AI model, side by side.",
   description:
     "Compare every AI model: context, price, capabilities, providers, rankings, and benchmarks.",

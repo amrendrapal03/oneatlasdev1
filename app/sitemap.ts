@@ -21,7 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...listLabs().map((lab) => ({ url: url(labHref(lab.id)), lastModified, priority: 0.7 })),
     { url: url("/providers"), lastModified, priority: 0.8 },
     ...listProviders().map((provider) => ({ url: url(providerHref(provider.id)), lastModified, priority: 0.5 })),
-    ...models.map((model) => ({
+    ...models.slice(0, 2200).map((model) => ({
       url: url(modelHref(model.id)),
       lastModified: model.lastUpdated ? new Date(`${model.lastUpdated}T00:00:00Z`) : lastModified,
       priority: 0.8,
