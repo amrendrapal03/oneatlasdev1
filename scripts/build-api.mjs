@@ -146,9 +146,93 @@ fs.writeFileSync(
       logos: `${SITE_URL}/logos/{provider}.svg`,
       lab_logos: `${SITE_URL}/logos/labs/{lab}.svg`,
       svg: `${SITE_URL}/oneatlas/svg/{id}.svg`,
+      integrations: {
+        opencode: `${SITE_URL}/integrations/opencode.json`,
+        litellm: `${SITE_URL}/integrations/litellm.json`,
+      },
     },
   })
 );
+
+// Generate Tool Integrations in public/integrations/
+const INTEGRATIONS_DIR = path.join(PUBLIC_DIR, "integrations");
+fs.mkdirSync(INTEGRATIONS_DIR, { recursive: true });
+
+// 1. OpenCode / models.dev compatible provider-keyed catalog
+const opencodeCatalog = {};
+for (const p of catalog.providers) {
+  opencodeCatalog[p.id] = {
+    id: p.id,
+    name: p.name,
+    npm: p.npm ?? "@ai-sdk/openai-compatible",
+    env: p.env ?? [],
+    doc: p.doc ?? null,
+    ...(p.api ? { api: p.api } : {}),
+    models: {},
+  };
+}
+
+for (const m of catalog.models) {
+  const offs = offerings[m.id] || [];
+  for (const off of offs) {
+    const prov = opencodeCatalog[off.providerId];
+    if (!prov) continue;
+    prov.models[off.modelId] = {
+      id: off.modelId,
+      canonical_model_id: m.id,
+      name: m.name,
+      family: off.family ?? m.family ?? undefined,
+      attachment: Boolean(off.attachment),
+      reasoning: Boolean(off.reasoning),
+      tool_call: Boolean(off.toolCall),
+      structured_output: off.structuredOutput ?? undefined,
+      temperature: off.temperature ?? undefined,
+      open_weights: Boolean(off.openWeights),
+      knowledge: off.knowledge ?? undefined,
+      release_date: off.releaseDate ?? m.releaseDate ?? "2026-01-01",
+      last_updated: off.lastUpdated ?? m.lastUpdated ?? "2026-01-01",
+      cost: {
+        input: off.cost?.input ?? 0,
+        output: off.cost?.output ?? 0,
+        ...(off.cost?.reasoning != null ? { reasoning: off.cost.reasoning } : {}),
+        ...(off.cost?.cacheRead != null ? { cache_read: off.cost.cacheRead } : {}),
+        ...(off.cost?.cacheWrite != null ? { cache_write: off.cost.cacheWrite } : {}),
+      },
+      limit: {
+        context: off.context ?? m.context ?? 128000,
+        input: off.inputLimit ?? m.inputLimit ?? undefined,
+        output: off.outputLimit ?? m.outputLimit ?? 8192,
+      },
+      modalities: {
+        input: off.input ?? m.input ?? ["text"],
+        output: off.output ?? m.output ?? ["text"],
+      },
+      ...(off.status ? { status: off.status } : {}),
+    };
+  }
+}
+
+fs.writeFileSync(path.join(INTEGRATIONS_DIR, "opencode.json"), JSON.stringify(opencodeCatalog));
+
+// 2. LiteLLM compatible model_prices_and_context_window.json
+const litellmCatalog = {};
+for (const m of catalog.models) {
+  litellmCatalog[m.id] = {
+    max_tokens: m.outputLimit ?? m.context ?? 8192,
+    max_input_tokens: m.inputLimit ?? m.context ?? 128000,
+    max_output_tokens: m.outputLimit ?? 8192,
+    input_cost_per_token: m.cost?.input != null ? m.cost.input / 1_000_000 : 0,
+    output_cost_per_token: m.cost?.output != null ? m.cost.output / 1_000_000 : 0,
+    litellm_provider: m.primaryProvider || m.lab,
+    mode: m.type === "text" ? "chat" : m.type,
+    supports_function_calling: Boolean(m.toolCall),
+    supports_reasoning: Boolean(m.reasoning),
+    supports_vision: (m.input || []).includes("image"),
+    supports_response_schema: Boolean(m.structuredOutput),
+  };
+}
+
+fs.writeFileSync(path.join(INTEGRATIONS_DIR, "litellm.json"), JSON.stringify(litellmCatalog));
 
 console.log(
   `Built API JSONs: ${modelsList.length} models, ${providersList.length} providers, ${catalog.labs.length} labs`

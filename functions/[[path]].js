@@ -1,3 +1,11 @@
+function escapeAttr(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
 export async function onRequest(context) {
   const url = new URL(context.request.url);
 
@@ -31,14 +39,62 @@ export async function onRequest(context) {
   }
 
   const res = await context.env.ASSETS.fetch(context.request);
-  // Zero-404 fallback for all 5,828 /models/* routes not statically pre-rendered
+
+  // Edge-SSR SEO + zero-404 fallback for all 5,828 /models/* routes
   if (res.status === 404 && url.pathname.startsWith("/models/")) {
-    const fallbackUrl = new URL("/model/index.html", url.origin);
-    const fbRes = await context.env.ASSETS.fetch(new Request(fallbackUrl, context.request));
-    return new Response(fbRes.body, {
-      status: 200,
-      headers: fbRes.headers,
+    const modelId = decodeURIComponent(url.pathname.replace(/^\/models\//, "").replace(/\/+$/, ""));
+    const [fbRes, apiRes] = await Promise.all([
+      context.env.ASSETS.fetch(new Request(new URL("/model/index.html", url.origin), context.request)),
+      context.env.ASSETS.fetch(new URL("/api.json", url.origin)),
+    ]);
+
+    let model = null;
+    if (apiRes.ok) {
+      const apiJson = await apiRes.json();
+      model = apiJson.models?.[modelId] || null;
+    }
+
+    if (!model) {
+      return new Response(fbRes.body, { status: 404, headers: fbRes.headers });
+    }
+
+    const title = `${model.name} by ${model.lab}: pricing, context, benchmarks`;
+    const desc =
+      model.description ||
+      `${model.name} from ${model.lab}. Compare pricing, context window, capabilities, and ${model.offering_count || 1} providers on OneAtlas.`;
+    const canonical = `${url.origin}/models/${model.id}/`;
+    const ldJson = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      name: model.name,
+      applicationCategory: "AIModel",
+      description: desc,
+      url: canonical,
+      author: { "@type": "Organization", name: model.lab },
     });
+
+    const headers = new Headers(fbRes.headers);
+    headers.set("Cache-Control", "public, max-age=300, stale-while-revalidate=86400");
+
+    return new HTMLRewriter()
+      .on("title", {
+        element(el) {
+          el.setInnerContent(title);
+        },
+      })
+      .on('meta[name="description"]', {
+        element(el) {
+          el.setAttribute("content", desc);
+        },
+      })
+      .on("head", {
+        element(el) {
+          el.append(`<link rel="canonical" href="${escapeAttr(canonical)}" />`, { html: true });
+          el.append(`<script type="application/ld+json">${ldJson}</script>`, { html: true });
+        },
+      })
+      .transform(new Response(fbRes.body, { status: 200, headers }));
   }
+
   return res;
 }

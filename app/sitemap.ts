@@ -23,7 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: url("/compare"), lastModified, priority: 0.8 },
     { url: url("/docs"), lastModified, priority: 0.8 },
     ...listProviders().map((provider) => ({ url: url(providerHref(provider.id)), lastModified, priority: 0.5 })),
-    ...models.slice(0, 1800).map((model) => ({
+    ...models.map((model) => ({
       url: url(modelHref(model.id)),
       lastModified: model.lastUpdated ? new Date(`${model.lastUpdated}T00:00:00Z`) : lastModified,
       priority: 0.8,

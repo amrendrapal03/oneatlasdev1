@@ -128,6 +128,24 @@ const gpt5 = await client.getModel("openai/gpt-5");
 const logo = client.getLabLogoUrl("openai");`}</pre>
       </div>
 
+      <div className="surface p-6 space-y-4">
+        <h2 className="text-lg font-semibold text-ink">Tool Integrations (OpenCode, Cline, Vercel AI SDK, LiteLLM)</h2>
+        <p className="text-sm text-muted">
+          Drop-in registry endpoints compatible with coding agents, gateways, and SDKs:
+        </p>
+        <pre className="overflow-x-auto rounded-lg bg-sunken p-4 text-xs mono text-ink">{`# OpenCode (models.dev-compatible provider-keyed catalog)
+curl -o oneatlas-opencode.json https://oneatlas.dev/integrations/opencode.json
+OPENCODE_MODELS_PATH="./oneatlas-opencode.json" opencode
+
+# LiteLLM (drop-in model_prices_and_context_window.json)
+curl -o model_prices.json https://oneatlas.dev/integrations/litellm.json
+
+# Vercel AI SDK / Cline model lookup via OneAtlas SDK
+import { createClient } from "oneatlas-models";
+const client = createClient("https://oneatlas.dev");
+const { data } = await client.listModels({ provider: "openrouter", tools: true });`}</pre>
+      </div>
+
       <div className="surface p-6 space-y-3">
         <h2 className="text-lg font-semibold text-ink">Open-Source Verification &amp; Contributing</h2>
         <p className="text-sm text-muted">
