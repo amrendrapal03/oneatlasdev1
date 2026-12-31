@@ -5,6 +5,7 @@ import { BrandLogo } from "@/components/brand-logo";
 import { SortedTable, type Column } from "@/components/data-table";
 import { SearchField } from "@/components/filter-menu";
 import { Flag, Price, ProviderLink, Text, Tokens } from "@/components/model-cells";
+import { unpackRows, type Packed } from "@/lib/pack";
 import { formatDate, formatPrice, formatTokens } from "@/lib/format";
 import type { Brand, Offering } from "@/lib/types";
 
@@ -82,7 +83,8 @@ const COLUMNS: Column<OfferingRow>[] = [
   { key: "updated", label: "Updated", width: 120, align: "right", sort: (row) => row.lastUpdated, cell: (row) => <Text value={formatDate(row.lastUpdated)} quiet /> },
 ];
 
-export function OfferingsTable({ rows }: { rows: OfferingRow[] }) {
+export function OfferingsTable({ packed }: { packed: Packed<OfferingRow> }) {
+  const rows = useMemo(() => unpackRows(packed), [packed]);
   const [view, setView] = useState<(typeof VIEWS)[number]["id"]>("prices");
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();

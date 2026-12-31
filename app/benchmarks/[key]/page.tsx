@@ -7,9 +7,11 @@ import { PageIntro } from "@/components/page-intro";
 import { Podium } from "@/components/podium";
 import { RankBoard } from "@/components/rank-board";
 import { arenaBenchmarks, arenaEntry, DOMAIN_BENCHMARKS, INDEX_BENCHMARKS, scoreOf } from "@/lib/benchmarks";
-import { labBrands, listModels } from "@/lib/data";
+import { labsOf, listModels } from "@/lib/data";
 import { formatScore } from "@/lib/format";
 import { fieldOn, leadersOn, toRankRow } from "@/lib/leaders";
+import { packRows } from "@/lib/pack";
+import { slim } from "@/lib/slim";
 import type { Job } from "@/lib/picks";
 
 type Params = { key: string };
@@ -63,9 +65,9 @@ export default async function BenchmarkPage({ params }: { params: Promise<Params
         </PageIntro>
       }
     >
-      <LeaderStage picks={leadersOn(field, key, elo)} field={field} job={job} title={`${job.test} against cost`} />
+      <LeaderStage picks={leadersOn(field, key, elo)} field={slim(field)} job={job} title={`${job.test} against cost`} />
       <Evidence ranked={ranked} show={fmt} spread />
-      <RankBoard key={key} rows={rows} labs={labBrands()} metric={elo ? "Elo" : "Score"} best={ranked[0]?.value} elo={elo} winRate={isArena} hash="#benchmarks" />
+      <RankBoard key={key} packed={packRows(rows)} labs={labsOf(rows.map((row) => row.lab))} metric={elo ? "Elo" : "Score"} best={ranked[0]?.value} elo={elo} winRate={isArena} hash="#benchmarks" />
     </LeaderboardShell>
   );
 }

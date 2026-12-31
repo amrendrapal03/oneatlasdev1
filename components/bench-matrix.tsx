@@ -1,13 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Score } from "@/components/score";
 import { BrandLogo } from "@/components/brand-logo";
 import { SortedTable, type Column } from "@/components/data-table";
 import { FilterMenu, OptionList, SearchField, type Option } from "@/components/filter-menu";
 import { Bill, brandOf, ModelName, Text } from "@/components/model-cells";
 import { formatPrice, modelHref } from "@/lib/format";
+import { unpackRows, type Packed } from "@/lib/pack";
 import { VolumeControl } from "@/components/volume-control";
 import type { Brand } from "@/lib/types";
 
@@ -26,7 +27,8 @@ const show = (value: number, unit: "index" | "elo") => (unit === "elo" ? Math.ro
 const byName = (a: BenchRow, b: BenchRow) => a.name.localeCompare(b.name);
 
 /** Every published score as a heatmap: the warmer the cell, the closer to that benchmark's best. */
-export function BenchMatrix({ rows, groups, labs }: { rows: BenchRow[]; groups: BenchGroup[]; labs: Record<string, Brand> }) {
+export function BenchMatrix({ packed, groups, labs }: { packed: Packed<BenchRow>; groups: BenchGroup[]; labs: Record<string, Brand> }) {
+  const rows = useMemo(() => unpackRows(packed), [packed]);
   const [groupId, setGroupId] = useState(groups[0].id);
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<string[]>([]);

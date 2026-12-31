@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import Link from "@/components/link";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 import { CopyButton } from "@/components/copy-button";
 import { Icon } from "@/components/icons";
@@ -13,6 +13,10 @@ import { compareHref, MAX_PICKS, setPicks } from "@/lib/compare-store";
 import { blendedPrice, formatBill, formatDate, formatInteger, formatMonth, formatPrice, formatScore, formatTokens, modelHref, typeLabel } from "@/lib/format";
 import type { CompareFacts } from "@/lib/compare-facts";
 import { SHAPES, shapeCost, type Shape } from "@/lib/shapes";
+import type { ModelRecord, RecordFile } from "@/lib/record";
+import { load, warm } from "@/lib/remote";
+import { shardUrl } from "@/lib/shard";
+import { loadSearch } from "@/lib/unbuilt";
 import type { Brand } from "@/lib/types";
 import { TESTS } from "@/lib/verdict";
 import { useVolume } from "@/lib/workload";
@@ -169,30 +173,33 @@ function bestOf(items: { value: number | null; shown: string }[], better: "high"
   return known.reduce((best, item) => ((better === "high" ? item.value > best.value : item.value < best.value) ? item : best)).shown;
 }
 
-/** The smartest model from each of three different labs. */
-function defaultTrio(models: CompareModel[]) {
-  const ids: string[] = [];
-  const labs = new Set<string>();
-  for (const model of models.filter((item) => item.benchmarks.intelligence != null).sort((a, b) => (b.benchmarks.intelligence ?? 0) - (a.benchmarks.intelligence ?? 0))) {
-    if (labs.has(model.lab)) continue;
-    labs.add(model.lab);
-    ids.push(model.id);
-    if (ids.length === 3) break;
-  }
-  return ids;
-}
+/** A model as the picker lists it. */
+export type Choice = { id: string; name: string; lab: string; providers: number; score: number | null };
 
-/** `initial` holds the leading models, so the page arrives with a comparison already drawn. */
-export function CompareView({ labs, initial, categories }: { labs: Record<string, Brand>; initial: CompareModel[]; /** Design Arena categories, most entered first. */ categories: { key: string; label: string }[] }) {
+const fromRecord = (record: ModelRecord): CompareModel => ({ ...record.model, facts: record.facts });
+
+/** `initial` holds the models drawn at first, and `top` the ones the picker suggests. */
+export function CompareView({ labs: sentLabs, initial, top, categories }: { labs: Record<string, Brand>; initial: CompareModel[]; top: Choice[]; /** Design Arena categories, most entered first. */ categories: { key: string; label: string }[] }) {
   const [models, setModels] = useState<CompareModel[]>(initial);
+  const [labs, setLabs] = useState(sentLabs);
+  const [choices, setChoices] = useState<Choice[]>(top);
   const [loaded, setLoaded] = useState(false);
-  /** Set while a shared or saved selection waits for the full catalog. */
+  /** Set while a shared or saved selection is on its way. */
   const [waiting, setWaiting] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [ids, setIds] = useState<string[]>(() => defaultTrio(initial));
+  const [ids, setIds] = useState<string[]>(() => initial.map((model) => model.id));
   const [onlyDiffs, setOnlyDiffs] = useState(false);
   const volume = useVolume();
   const brand = (id: string): Brand => labs[id] ?? { id, name: id, logo: false };
+
+  /** Loads the records for these models, and says which of them exist. */
+  const bring = useCallback(async (wanted: string[]) => {
+    const files = await Promise.all(wanted.map((id) => load<RecordFile>(shardUrl(id))));
+    const found = wanted.flatMap((id, index) => (files[index][id] ? [files[index][id]] : []));
+    setModels((current) => [...current, ...found.map(fromRecord).filter((model) => !current.some((item) => item.id === model.id))]);
+    setLabs((current) => ({ ...current, ...Object.fromEntries(found.map(({ model, lab }) => [model.lab, { id: model.lab, ...lab }])) }));
+    return found.map((record) => record.model.id);
+  }, []);
 
   useEffect(() => {
     const wanted = (new URLSearchParams(window.location.search).get("m") ?? "").split(",").map((id) => id.trim()).filter(Boolean).slice(0, MAX_PICKS);
@@ -203,36 +210,34 @@ export function CompareView({ labs, initial, categories }: { labs: Record<string
       // No saved selection to restore.
     }
     let live = true;
-    queueMicrotask(() => {
-      const chosen = wanted.length ? wanted : saved;
-      if (!live || chosen.length === 0) return;
-      // Draw the choice at once when the page already has those models.
-      if (chosen.every((id) => initial.some((model) => model.id === id))) setIds(chosen);
-      else setWaiting(true);
-    });
-    const load = async <T,>(url: string) => {
-      const response = await fetch(url);
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return response.json() as Promise<T>;
-    };
-    Promise.all([load<{ data: CompareModel[] }>("/v1/models.json"), load<Record<string, CompareFacts>>("/facts.json")])
-      .then(([{ data: plain }, facts]) => {
+    const start = async () => {
+      const lists = [wanted, saved].filter((list) => list.length > 0);
+      if (lists.length && !lists[0].every((id) => initial.some((model) => model.id === id))) setWaiting(true);
+      for (const list of lists) {
+        const found = await bring(list);
         if (!live) return;
-        const data = plain.map((model) => ({ ...model, facts: facts[model.id] }));
-        const known = new Set(data.map((model) => model.id));
-        const start = [wanted, saved].map((list) => list.filter((id) => known.has(id))).find((list) => list.length > 0);
-        setModels(data);
-        if (start) setIds(start);
-        setLoaded(true);
-        setWaiting(false);
-      })
-      .catch(() => {
-        if (live) setFailed(true);
-      });
+        if (found.length === 0) continue;
+        setIds(found);
+        break;
+      }
+      setLoaded(true);
+      setWaiting(false);
+    };
+    start().catch(() => {
+      if (live) setFailed(true);
+    });
+    loadSearch().then(
+      (index) => {
+        if (!live) return;
+        setChoices(index.models.map(([id, name, lab, providers, score]) => ({ id, name, lab, providers, score })));
+        setLabs((current) => ({ ...Object.fromEntries(index.labs.map(([id, name, logo]) => [id, { id, name, logo }])), ...current }));
+      },
+      () => undefined,
+    );
     return () => {
       live = false;
     };
-  }, [initial]);
+  }, [bring, initial]);
 
   const byId = useMemo(() => new Map(models.map((model) => [model.id, model])), [models]);
   const selected = useMemo(() => ids.map((id) => byId.get(id)).filter((model): model is CompareModel => Boolean(model)), [byId, ids]);
@@ -247,8 +252,11 @@ export function CompareView({ labs, initial, categories }: { labs: Record<string
 
   function change(next: string[]) {
     setIds(next);
-    setPicks(next.map((id) => byId.get(id)).filter((model): model is CompareModel => Boolean(model)).map((model) => ({ id: model.id, name: model.name, lab: brand(model.lab) })));
+    const known = new Map<string, Pick<Choice, "id" | "name" | "lab">>([...choices.map((item) => [item.id, item] as const), ...models.map((item) => [item.id, item] as const)]);
+    setPicks(next.flatMap((id) => known.get(id) ?? []).map((model) => ({ id: model.id, name: model.name, lab: brand(model.lab) })));
   }
+
+  const add = (id: string) => void bring([id]).then((found) => (found.length ? change([...ids, id]) : undefined), () => undefined);
 
   if (failed && (waiting || models.length === 0)) {
     return (
@@ -335,7 +343,7 @@ export function CompareView({ labs, initial, categories }: { labs: Record<string
             </p>
           </div>
         ))}
-        {selected.length < MAX_PICKS ? <AddModel models={models} taken={ids} brand={brand} onAdd={(id) => change([...ids, id])} /> : null}
+        {selected.length < MAX_PICKS ? <AddModel models={choices} taken={ids} brand={brand} onAdd={add} /> : null}
       </div>
 
       {selected.length === 0 ? (
@@ -403,7 +411,7 @@ function CopyLink({ ids }: { ids: string[] }) {
   return <CopyButton value={() => `${window.location.origin}${compareHref(ids)}`} label="Copy link" />;
 }
 
-function AddModel({ models, taken, brand, onAdd }: { models: CompareModel[]; taken: string[]; brand: (id: string) => Brand; onAdd: (id: string) => void }) {
+function AddModel({ models, taken, brand, onAdd }: { models: Choice[]; taken: string[]; brand: (id: string) => Brand; onAdd: (id: string) => void }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const root = useRef<HTMLDivElement>(null);
@@ -422,14 +430,14 @@ function AddModel({ models, taken, brand, onAdd }: { models: CompareModel[]; tak
   const matches = useMemo(() => {
     const needle = query.trim().toLowerCase();
     const free = models.filter((model) => !taken.includes(model.id));
-    if (!needle) return free.filter((model) => model.benchmarks.intelligence != null).sort((a, b) => (b.benchmarks.intelligence ?? 0) - (a.benchmarks.intelligence ?? 0)).slice(0, 8);
-    const rank = (model: CompareModel) => {
+    if (!needle) return free.filter((model) => model.score !== null).sort((a, b) => (b.score ?? 0) - (a.score ?? 0)).slice(0, 8);
+    const rank = (model: Choice) => {
       const name = model.name.toLowerCase();
       return name === needle ? 3 : name.startsWith(needle) ? 2 : name.includes(needle) ? 1 : 0;
     };
     return free
       .filter((model) => `${model.name} ${model.id} ${brand(model.lab).name}`.toLowerCase().includes(needle))
-      .sort((a, b) => rank(b) - rank(a) || b.providers.length - a.providers.length)
+      .sort((a, b) => rank(b) - rank(a) || b.providers - a.providers)
       .slice(0, 12);
   }, [brand, models, query, taken]);
 
@@ -456,6 +464,7 @@ function AddModel({ models, taken, brand, onAdd }: { models: CompareModel[]; tak
                 <li key={model.id}>
                   <button
                     type="button"
+                    onPointerEnter={() => warm(shardUrl(model.id))}
                     onClick={() => {
                       onAdd(model.id);
                       setQuery("");
@@ -468,7 +477,7 @@ function AddModel({ models, taken, brand, onAdd }: { models: CompareModel[]; tak
                       <span className="block truncate font-medium">{model.name}</span>
                       <span className="block truncate text-[0.8125rem] text-muted">{brand(model.lab).name}</span>
                     </span>
-                    {model.benchmarks.intelligence == null ? null : <span className="text-muted">{formatScore(model.benchmarks.intelligence)}</span>}
+                    {model.score === null ? null : <span className="text-muted">{formatScore(model.score)}</span>}
                   </button>
                 </li>
               ))}

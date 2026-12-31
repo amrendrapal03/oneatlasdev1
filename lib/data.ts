@@ -108,3 +108,6 @@ export function orderProviders(model: Model) {
 export function snapshotDay() {
   return getCatalog().generatedAt.slice(0, 10);
 }
+
+/** Names and logos for the labs in a list, and no others. */
+export const labsOf = (ids: Iterable<string>): Record<string, Brand> => Object.fromEntries([...new Set(ids)].map((id) => [id, labBrand(id)]));

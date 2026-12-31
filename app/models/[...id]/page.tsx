@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound } from "next/navigation";
 import { BrandLogo } from "@/components/brand-logo";
 import { CompareToggle } from "@/components/compare-tray";
@@ -25,6 +25,8 @@ import {
   modelHref,
   typeLabel,
 } from "@/lib/format";
+import { packRows } from "@/lib/pack";
+import { slim } from "@/lib/slim";
 import { factsFor } from "@/lib/facts";
 import { boardHref, formatBoardValue, positionsOf } from "@/lib/rankings";
 import { site } from "@/lib/site";
@@ -195,12 +197,12 @@ export default async function ModelPage({ params }: { params: Promise<Params> })
         <div className="flex min-w-0 flex-col gap-9">
           {verdict ? (
             <Section id="cost" title="What to weigh it against" note={<Link href={compareHref([model.id, ...verdict.alternatives.slice(0, 3).map((item) => item.model.id)])} className="link">Compare in detail</Link>}>
-              <Alternatives subject={verdict.subject} alternatives={verdict.alternatives} job={verdict.job} field={fieldFor(pickModels(), verdict.job)} />
+              <Alternatives subject={verdict.subject} alternatives={verdict.alternatives} job={verdict.job} field={slim(fieldFor(pickModels(), verdict.job))} />
             </Section>
           ) : null}
 
           <Section id="providers" title="Where to buy it" note={known.low && known.high && known.high.blended > known.low.blended ? `Blended price runs from ${formatPrice(known.low.blended)} to ${formatPrice(known.high.blended)}` : model.lowestInput !== null ? `Lowest input price: ${formatPrice(model.lowestInput)}` : undefined}>
-            <OfferingsTable rows={offerings} />
+            <OfferingsTable packed={packRows(offerings)} />
           </Section>
 
           <div className={cn("grid gap-x-10 gap-y-9 [&>*]:min-w-0", connections.length > 0 && model.modes.length + (model.over200k ? 1 : 0) < 3 && "xl:grid-cols-2")}>

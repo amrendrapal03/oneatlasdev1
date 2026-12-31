@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { BrandLogo, BrandStack } from "@/components/brand-logo";
 import { CompareToggle } from "@/components/compare-tray";
 import { Icon, ModalityIcon } from "@/components/icons";

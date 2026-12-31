@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { BrandLogo } from "@/components/brand-logo";
 import { Choose } from "@/components/choose";
 import { CompareToggle } from "@/components/compare-tray";
@@ -13,6 +13,9 @@ import { VolumeControl } from "@/components/volume-control";
 import { DOMAIN_BENCHMARKS } from "@/lib/benchmarks";
 import { blendedPrice, formatBill, formatDate, formatMonth, formatPrice, formatTokens, modelHref, monthlyBill, typeLabel } from "@/lib/format";
 import type { Brand, ModelRow } from "@/lib/types";
+import { unpackRows, type Packed } from "@/lib/pack";
+import { ALL_URL, load, TESTED_URL, warm } from "@/lib/remote";
+import type { TableFile } from "@/lib/table-file";
 import { TESTS } from "@/lib/verdict";
 import { useVolume } from "@/lib/workload";
 
@@ -247,42 +250,78 @@ const SORT_CHOICES: { label: string; sort: Sort }[] = [
   { label: "Name, A to Z", sort: { key: "model", dir: "asc" } },
 ];
 
+/** What the page knows about rows it has not been sent yet. */
+export type Later = {
+  /** Models with a published score, and models in all. */
+  tested: number;
+  all: number;
+  /** Rows the untouched table holds, across all its pages. */
+  start: number;
+};
+
+const names = (packed: Packed<Brand>) => Object.fromEntries(unpackRows(packed).map((brand) => [brand.id, brand]));
+
 export function ModelExplorer({
-  rows: initialRows,
-  totalCount,
-  allRowsUrl,
-  labs,
-  providers,
+  first,
+  later = null,
   lockedLab,
   asOf,
   defaultScope = "tested",
   best: known,
 }: {
-  rows: ModelRow[];
-  /** Total models across the catalog when `rows` only includes tested models initially. */
-  totalCount?: number;
-  /** Optional static JSON endpoint to lazy-load all rows when switching to `scope = "all"`. */
-  allRowsUrl?: string;
-  labs: Record<string, Brand>;
-  providers: Record<string, Brand>;
+  /** The rows to draw at once: all of them, or the first page when `later` is set. */
+  first: TableFile;
+  later?: Later | null;
   lockedLab?: string;
   /** Snapshot day (YYYY-MM-DD); models released in the preceding weeks are marked new. */
   asOf: string;
   /** Which models show first: those with a published score, or everything. */
   defaultScope?: Scope;
-  /** Best scores across the whole catalog, when `rows` is only part of it. */
+  /** Best scores across the whole catalog, when `first` is only part of it. */
   best?: Best;
 }) {
+  const [file, setFile] = useState<TableFile>(first);
+  /** How much of the catalog is here: the first page, the tested models, or everything. */
+  const [have, setHave] = useState<"page" | "tested" | "all">(later ? "page" : "all");
+  const rows = useMemo(() => unpackRows(file.rows), [file]);
+  const labs = useMemo(() => names(file.labs), [file]);
+  const providers = useMemo(() => names(file.providers), [file]);
   const volume = useVolume();
-  const [rows, setRows] = useState<ModelRow[]>(initialRows);
-  const [loadingAll, setLoadingAll] = useState(false);
-  const loadedAll = useRef(!allRowsUrl);
   const [scope, setScope] = useState<Scope>(defaultScope);
   const [filters, setFilters] = useState<Filters>(BLANK);
   const [sort, setSort] = useState<Sort>(DEFAULT_SORT);
   const [view, setView] = useState<View>("overview");
   const [ready, setReady] = useState(false);
+  /** The full catalog was asked for by the address, and is on its way. */
+  const [scopeWanted, setScopeWanted] = useState<Scope | null>(null);
   const patch = (next: Partial<Filters>) => setFilters((current) => ({ ...current, ...next }));
+
+  /** Brings in the rows a view needs, then runs `then`. At once when they are already here. */
+  function withRows(want: Scope, then: () => void) {
+    if (have === "all" || (want === "tested" && have === "tested")) return then();
+    load<TableFile>(want === "all" ? ALL_URL : TESTED_URL).then((next) => {
+      setFile(next);
+      setHave(want);
+      then();
+    }, then);
+  }
+
+  // The rest of the tested models follow as soon as the page is on screen.
+  useEffect(() => {
+    if (have !== "page") return;
+    let live = true;
+    load<TableFile>(TESTED_URL).then(
+      (next) => {
+        if (!live) return;
+        setFile(next);
+        setHave("tested");
+      },
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, [have]);
 
   // The page is static, so filters in the address are applied once it is in the browser.
   useEffect(() => {
@@ -309,34 +348,35 @@ export function ModelExplorer({
       const wanted = VIEWS.find((item) => item.id === (OLD_VIEWS[asView] ?? asView));
       if (wanted) setView(wanted.id);
       const asked = params.get("show");
-      setScope(asked === "tested" || asked === "all" ? asked : defaultScope);
+      const next = asked === "tested" || asked === "all" ? asked : defaultScope;
+      if (next === "all" && later) {
+        setScopeWanted("all");
+      } else setScope(next);
     }
     setReady(true);
     /* eslint-enable react-hooks/set-state-in-effect */
-  }, [defaultScope]);
+  }, [defaultScope, later]);
 
   useEffect(() => {
-    if (scope !== "all" || !allRowsUrl || loadedAll.current) return;
-    let cancelled = false;
-    setLoadingAll(true);
-    fetch(allRowsUrl)
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
-      .then((data: ModelRow[]) => {
-        if (cancelled) return;
-        loadedAll.current = true;
-        setRows(data);
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (!cancelled) setLoadingAll(false);
-      });
+    if (scopeWanted === null) return;
+    let live = true;
+    load<TableFile>(ALL_URL).then(
+      (next) => {
+        if (!live) return;
+        setFile(next);
+        setHave("all");
+        setScope(scopeWanted);
+        setScopeWanted(null);
+      },
+      () => live && setScopeWanted(null),
+    );
     return () => {
-      cancelled = true;
+      live = false;
     };
-  }, [allRowsUrl, scope]);
+  }, [scopeWanted]);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || scopeWanted !== null) return;
     const params = new URLSearchParams();
     if (scope !== defaultScope) params.set("show", scope);
     if (filters.q.trim()) params.set("q", filters.q.trim());
@@ -355,7 +395,7 @@ export function ModelExplorer({
     const query = params.toString().replaceAll("%2C", ",");
     const next = `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`;
     if (next !== `${window.location.pathname}${window.location.search}${window.location.hash}`) window.history.replaceState(window.history.state, "", next);
-  }, [defaultScope, filters, ready, scope, sort, view]);
+  }, [defaultScope, filters, ready, scope, scopeWanted, sort, view]);
 
   const best = useMemo<Best>(() => {
     const top = (pick: (row: ModelRow) => number | null) => Math.max(1, ...rows.map((row) => pick(row) ?? 0));
@@ -371,7 +411,10 @@ export function ModelExplorer({
   }, [columns, view]);
 
   const pool = useMemo(() => (scope === "tested" ? rows.filter((row) => row.tested) : rows), [rows, scope]);
-  const tested = useMemo(() => rows.filter((row) => row.tested).length, [rows]);
+  const tested = useMemo(() => later?.tested ?? rows.filter((row) => row.tested).length, [later, rows]);
+  const everything = later?.all ?? rows.length;
+  /** Only the first page is here, so choices wait a moment rather than being applied to part of the list. */
+  const partial = have === "page";
   const types = useMemo(() => countBy(pool, (row) => [typeLabel(row.type)]), [pool]);
   const labOptions = useMemo<Option[]>(() => countBy(pool, (row) => [row.lab]).map(([id, count]) => ({ id, count, label: brandOf(labs, id).name, brand: brandOf(labs, id) })), [labs, pool]);
   const providerOptions = useMemo<Option[]>(() => countBy(pool, (row) => row.providers).map(([id, count]) => ({ id, count, label: brandOf(providers, id).name, brand: brandOf(providers, id) })), [pool, providers]);
@@ -397,17 +440,19 @@ export function ModelExplorer({
       return !needle || `${row.name} ${row.id} ${brandOf(labs, row.lab).name} ${row.family ?? ""}`.toLowerCase().includes(needle);
     });
   }, [asOf, labs, needle, pool]);
-  const matched = useMemo(() => pass(filters), [filters, pass]);
+  const matched = useMemo(() => pass(partial ? BLANK : filters), [filters, partial, pass]);
   /** Adds to each choice how many models would be left after picking it. */
   const counted = (options: { id: string; label: string }[], choose: (id: string) => Partial<Filters>): Option[] => options.map(({ id, label }) => ({ id, label, count: pass({ ...filters, ...choose(id) }).length }));
 
-  const sorted = useMemo(() => sortRows(matched, columns, sort, byReach), [columns, matched, sort]);
+  const sorted = useMemo(() => sortRows(matched, columns, partial ? DEFAULT_SORT : sort, byReach), [columns, matched, partial, sort]);
+  const poolSize = partial ? tested : pool.length;
+  const total = partial ? (later?.start ?? sorted.length) : sorted.length;
   const anchor = useRef<HTMLDivElement>(null);
-  const pager = usePager(sorted.length, JSON.stringify([filters, scope, sort]), anchor);
-  const pageRows = sorted.slice(pager.start, pager.end);
+  const pager = usePager(total, JSON.stringify([filters, scope, sort]), anchor);
+  const pageRows = partial ? sorted : sorted.slice(pager.start, pager.end);
   const dirty = JSON.stringify(filters) !== JSON.stringify(BLANK);
 
-  const names = (ids: string[], map: Record<string, Brand>, noun: string) => (ids.length === 0 ? null : ids.length === 1 ? brandOf(map, ids[0]).name : `${ids.length} ${noun}`);
+  const chosen = (ids: string[], map: Record<string, Brand>, noun: string) => (ids.length === 0 ? null : ids.length === 1 ? brandOf(map, ids[0]).name : `${ids.length} ${noun}`);
   const sortLabel = SORT_CHOICES.find((item) => item.sort.key === sort.key && item.sort.dir === sort.dir)?.label;
 
   return (
@@ -418,9 +463,8 @@ export function ModelExplorer({
           <button type="button" className="tab" aria-pressed={scope === "tested"} disabled={tested === 0} onClick={() => (setScope("tested"), patch({ type: "" }))}>
             {tested.toLocaleString("en-US")} tested
           </button>
-          <button type="button" className="tab" aria-pressed={scope === "all"} onClick={() => setScope("all")}>
-            All {(totalCount ?? rows.length).toLocaleString("en-US")}
-            {loadingAll ? "…" : ""}
+          <button type="button" className="tab" aria-pressed={scope === "all"} onPointerEnter={() => later && warm(ALL_URL)} onClick={() => withRows("all", () => setScope("all"))}>
+            All {everything.toLocaleString("en-US")}
           </button>
         </div>
         <VolumeControl />
@@ -436,32 +480,32 @@ export function ModelExplorer({
         <SearchField value={filters.q} onChange={(q) => patch({ q })} placeholder="Filter by name" label="Filter models by name" className="md:w-64" />
         <div className="strip flex items-center gap-2 max-md:-mx-4 max-md:px-4 md:flex-wrap md:overflow-visible">
           {lockedLab ? null : (
-            <FilterMenu total={matched.length} label="Lab" summary={names(filters.labs, labs, "labs")} onClear={() => patch({ labs: [] })}>
+            <FilterMenu total={total} label="Lab" summary={chosen(filters.labs, labs, "labs")} onClear={() => patch({ labs: [] })}>
               <OptionList options={labOptions} selected={new Set(filters.labs)} onToggle={(id) => patch({ labs: flip(filters.labs, id) })} />
             </FilterMenu>
           )}
-          <FilterMenu total={matched.length} label="Provider" summary={names(filters.providers, providers, "providers")} onClear={() => patch({ providers: [] })}>
+          <FilterMenu total={total} label="Provider" summary={chosen(filters.providers, providers, "providers")} onClear={() => patch({ providers: [] })}>
             <OptionList options={providerOptions} selected={new Set(filters.providers)} onToggle={(id) => patch({ providers: flip(filters.providers, id) })} />
           </FilterMenu>
-          <FilterMenu total={matched.length} label="Abilities" summary={filters.has.length === 1 ? FEATURES.find((item) => item.id === filters.has[0])?.label : filters.has.length ? `${filters.has.length} abilities` : null} onClear={() => patch({ has: [] })}>
+          <FilterMenu total={total} label="Abilities" summary={filters.has.length === 1 ? FEATURES.find((item) => item.id === filters.has[0])?.label : filters.has.length ? `${filters.has.length} abilities` : null} onClear={() => patch({ has: [] })}>
             {() => <OptionList options={counted(FEATURES, (id) => ({ has: filters.has.includes(id) ? filters.has : [...filters.has, id] }))} selected={new Set(filters.has)} onToggle={(id) => patch({ has: flip(filters.has, id) })} />}
           </FilterMenu>
-          <FilterMenu total={matched.length} label="Price" summary={PRICES.find((item) => item.id === filters.price)?.label} onClear={() => patch({ price: "" })}>
+          <FilterMenu total={total} label="Price" summary={PRICES.find((item) => item.id === filters.price)?.label} onClear={() => patch({ price: "" })}>
             {() => <OptionList single options={counted(PRICES, (price) => ({ price }))} selected={new Set([filters.price])} onToggle={(id) => patch({ price: filters.price === id ? "" : id })} />}
           </FilterMenu>
-          <FilterMenu total={matched.length} label="Context" summary={CONTEXTS.find((item) => item.id === filters.context)?.label} onClear={() => patch({ context: "" })}>
+          <FilterMenu total={total} label="Context" summary={CONTEXTS.find((item) => item.id === filters.context)?.label} onClear={() => patch({ context: "" })}>
             {() => <OptionList single options={counted(CONTEXTS, (context) => ({ context }))} selected={new Set([filters.context])} onToggle={(id) => patch({ context: filters.context === id ? "" : id })} />}
           </FilterMenu>
-          <FilterMenu total={matched.length} label="Max output" summary={OUTPUTS.find((item) => item.id === filters.output)?.label} onClear={() => patch({ output: "" })}>
+          <FilterMenu total={total} label="Max output" summary={OUTPUTS.find((item) => item.id === filters.output)?.label} onClear={() => patch({ output: "" })}>
             {() => <OptionList single options={counted(OUTPUTS, (output) => ({ output }))} selected={new Set([filters.output])} onToggle={(id) => patch({ output: filters.output === id ? "" : id })} />}
           </FilterMenu>
-          <FilterMenu total={matched.length} label="Supply" summary={SUPPLY.find((item) => item.id === filters.supply)?.label} onClear={() => patch({ supply: "" })}>
+          <FilterMenu total={total} label="Supply" summary={SUPPLY.find((item) => item.id === filters.supply)?.label} onClear={() => patch({ supply: "" })}>
             {() => <OptionList single options={counted(SUPPLY, (supply) => ({ supply }))} selected={new Set([filters.supply])} onToggle={(id) => patch({ supply: filters.supply === id ? "" : id })} />}
           </FilterMenu>
-          <FilterMenu total={matched.length} label="Released" summary={AGES.find((item) => item.id === filters.age)?.label} onClear={() => patch({ age: "" })}>
+          <FilterMenu total={total} label="Released" summary={AGES.find((item) => item.id === filters.age)?.label} onClear={() => patch({ age: "" })}>
             {() => <OptionList single options={counted(AGES, (age) => ({ age }))} selected={new Set([filters.age])} onToggle={(id) => patch({ age: filters.age === id ? "" : id })} />}
           </FilterMenu>
-          <FilterMenu total={matched.length} label="More" summary={filters.hide.join() === BLANK.hide.join() ? null : "More"} onClear={() => patch({ hide: BLANK.hide })}>
+          <FilterMenu total={total} label="More" summary={filters.hide.join() === BLANK.hide.join() ? null : "More"} onClear={() => patch({ hide: BLANK.hide })}>
             <OptionList options={HIDES} selected={new Set(filters.hide)} onToggle={(id) => patch({ hide: flip(filters.hide, id) })} />
           </FilterMenu>
           <div className="md:hidden">
@@ -488,8 +532,8 @@ export function ModelExplorer({
         </div>
         <div className="flex items-center gap-3 md:ml-auto">
           <p className="num text-[0.875rem] text-muted" aria-live="polite">
-            {sorted.length.toLocaleString("en-US")}
-            {sorted.length === pool.length ? "" : ` of ${pool.length.toLocaleString("en-US")}`} models
+            {total.toLocaleString("en-US")}
+            {total === poolSize ? "" : ` of ${poolSize.toLocaleString("en-US")}`} models
           </p>
         </div>
       </div>
@@ -508,7 +552,7 @@ export function ModelExplorer({
           <p>No {scope === "tested" ? "tested " : ""}models match these filters.</p>
           <div className="flex flex-wrap justify-center gap-2">
             {scope === "tested" ? (
-              <button type="button" onClick={() => setScope("all")} className="btn btn-primary">
+              <button type="button" onClick={() => withRows("all", () => setScope("all"))} className="btn btn-primary">
                 Search the full catalog
               </button>
             ) : null}
@@ -521,7 +565,7 @@ export function ModelExplorer({
         <DataTable
           label="AI models"
           rows={pageRows}
-          total={sorted.length}
+          total={total}
           offset={pager.start}
           columns={visible}
           rowKey={(row) => row.id}

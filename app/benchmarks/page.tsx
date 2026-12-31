@@ -3,7 +3,8 @@ import { BenchMatrix, type BenchColumn, type BenchGroup, type BenchRow } from "@
 import { LeaderboardShell } from "@/components/leaderboard-shell";
 import { PageIntro } from "@/components/page-intro";
 import { arenaBenchmarks, DOMAIN_BENCHMARKS, INDEX_BENCHMARKS, scoreOf, type Benchmark } from "@/lib/benchmarks";
-import { labBrands, listModels } from "@/lib/data";
+import { labsOf, listModels } from "@/lib/data";
+import { packRows } from "@/lib/pack";
 import { blendedPrice } from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -56,7 +57,7 @@ export default function BenchmarksPage() {
       />}
     >
       <div>
-        <BenchMatrix rows={rows} groups={groups} labs={labBrands()} />
+        <BenchMatrix packed={packRows(rows)} groups={groups} labs={labsOf(rows.map((row) => row.lab))} />
       </div>
     </LeaderboardShell>
   );

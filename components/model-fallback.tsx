@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useEffect, useState } from "react";
 import { CompareToggle } from "@/components/compare-tray";
 import { CopyButton } from "@/components/copy-button";
@@ -8,47 +8,19 @@ import { CapabilityGrid, Section, SpecList } from "@/components/detail";
 import { OfferingsTable, type OfferingRow } from "@/components/offerings-table";
 import { PageIntro } from "@/components/page-intro";
 import { formatDate, formatInteger, formatModalities, formatMonth, formatPrice, formatScore, formatTokens, labHref, niceName, typeLabel } from "@/lib/format";
-import { unpack, type ListingFile } from "@/lib/listings";
-import type { Brand, Cost } from "@/lib/types";
+import { unpack } from "@/lib/listings";
+import { packRows, type Packed } from "@/lib/pack";
+import type { RecordFile } from "@/lib/record";
+import { load } from "@/lib/remote";
+import { shardUrl } from "@/lib/shard";
+import type { ApiRecord, Brand, Cost } from "@/lib/types";
 
 /*
  * Static export caps the number of prebuilt model pages. Every other model lands here and is
- * drawn in the browser from the public directory file, laid out like a prebuilt page.
+ * drawn in the browser from a small file that holds its record, laid out like a prebuilt page.
  */
 
-type DirectoryModel = {
-  id: string;
-  name: string;
-  lab: string;
-  family: string | null;
-  description: string | null;
-  type: string;
-  status: string;
-  open_weights: boolean | null;
-  reasoning: boolean | null;
-  tool_call: boolean | null;
-  structured_output: boolean | null;
-  temperature?: boolean | null;
-  attachment?: boolean | null;
-  modalities: { input: string[]; output: string[] };
-  limit: { context: number | null; input: number | null; output: number | null };
-  cost: Partial<Cost>;
-  benchmarks?: { intelligence: number | null; coding: number | null; arena_elo: number | null };
-  primary_provider?: string;
-  providers: string[];
-  offering_count: number;
-  release_date: string | null;
-  last_updated: string | null;
-  knowledge: string | null;
-};
-
-type Directory = {
-  labs: { id: string; name: string; logo: boolean }[];
-  providers: Record<string, { id: string; name: string }>;
-  models: Record<string, DirectoryModel>;
-};
-
-type State = { status: "loading" } | { status: "missing" } | { status: "ready"; model: DirectoryModel; lab: Brand; listings: OfferingRow[] };
+type State = { status: "loading" } | { status: "missing" } | { status: "ready"; model: ApiRecord; lab: Brand; listings: Packed<OfferingRow> };
 
 const PRICE_ROWS: [keyof Cost, string][] = [
   ["input", "Input"],
@@ -60,26 +32,19 @@ const PRICE_ROWS: [keyof Cost, string][] = [
   ["outputAudio", "Audio output"],
 ];
 
-async function load(): Promise<State> {
+async function find(): Promise<State> {
   const id = decodeURIComponent(window.location.pathname.replace(/^\/models\//, "").replace(/\/+$/, ""));
-  const [directory, listings] = await Promise.all([
-    fetch("/v1/directory.json").then((response) => response.json() as Promise<Directory>),
-    // Older deployments may not have this file; the page still works without it.
-    fetch("/listings.json").then((response) => (response.ok ? (response.json() as Promise<ListingFile>) : {})).catch((): ListingFile => ({})),
-  ]);
-  const model = directory.models?.[id];
-  if (!model) return { status: "missing" };
-  const lab = directory.labs.find((item) => item.id === model.lab);
-  const provider = (key: string): Brand => ({ id: key, name: niceName(directory.providers[key]?.name ?? key), logo: Boolean(directory.providers[key]), unlisted: !directory.providers[key] });
-  const blank: Cost = { input: null, output: null, reasoning: null, cacheRead: null, cacheWrite: null, inputAudio: null, outputAudio: null };
-  const packed = (listings as ListingFile)[id];
+  const record = (await load<RecordFile>(shardUrl(id)))[id];
+  if (!record) return { status: "missing" };
+  const { model, lab, providers } = record;
+  const provider = (key: string): Brand => ({ id: key, name: niceName(providers[key] ?? key), logo: Boolean(providers[key]), unlisted: !providers[key] });
   return {
     status: "ready",
     model,
-    lab: { id: model.lab, name: niceName(lab?.name ?? model.lab), logo: lab?.logo ?? false },
-    listings: packed
-      ? packed.map(unpack).map((item, order) => ({ ...item, provider: provider(item.providerId), order, primary: item.providerId === model.primary_provider && item.cost.input === (model.cost.input ?? null) && item.cost.output === (model.cost.output ?? null) }))
-      : model.providers.map((key, order) => ({ provider: provider(key), order, primary: false, modelId: model.id, context: null, inputLimit: null, outputLimit: null, cost: blank, reasoning: null, toolCall: null, structuredOutput: null, temperature: null, lastUpdated: null })),
+    lab: { id: model.lab, ...lab },
+    listings: packRows(
+      record.listings.map(unpack).map((item, order): OfferingRow => ({ ...item, provider: provider(item.providerId), order, primary: item.providerId === model.primary_provider && item.cost.input === (model.cost.input ?? null) && item.cost.output === (model.cost.output ?? null) })),
+    ),
   };
 }
 
@@ -88,7 +53,7 @@ export function ModelFallbackView() {
 
   useEffect(() => {
     let live = true;
-    load()
+    find()
       .catch((): State => ({ status: "missing" }))
       .then((next) => {
         if (live) setState(next);
@@ -127,9 +92,9 @@ export function ModelFallbackView() {
   const prices = PRICE_ROWS.filter(([key]) => model.cost[key] != null);
   const scores: [string, string][] = model.benchmarks
     ? [
-        ["Intelligence Index", formatScore(model.benchmarks.intelligence)],
-        ["Coding Index", formatScore(model.benchmarks.coding)],
-        ["Design Arena", model.benchmarks.arena_elo === null ? "—" : Math.round(model.benchmarks.arena_elo).toLocaleString("en-US")],
+        ["Intelligence Index", formatScore(model.benchmarks.intelligence ?? null)],
+        ["Coding Index", formatScore(model.benchmarks.coding ?? null)],
+        ["Design Arena", model.benchmarks.arena_elo == null ? "—" : Math.round(model.benchmarks.arena_elo).toLocaleString("en-US")],
       ]
     : [];
 
@@ -174,7 +139,7 @@ export function ModelFallbackView() {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-9 lg:grid-cols-[minmax(0,1fr)_17rem]">
         <div className="flex min-w-0 flex-col gap-9">
           <Section id="providers" title="Where to buy it">
-            <OfferingsTable rows={listings} />
+            <OfferingsTable packed={listings} />
           </Section>
           <Section id="pricing" title="Prices" note="USD per 1M tokens">
             {prices.length ? <SpecList items={prices.map(([key, label]) => ({ label, value: <span className="font-semibold">{formatPrice(model.cost[key] ?? null)}</span> }))} /> : <p className="text-ink-2">No price has been published for this model.</p>}

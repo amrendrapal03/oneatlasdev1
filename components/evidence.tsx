@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { labBrand } from "@/lib/data";
 import { labHref } from "@/lib/format";
 import type { Model } from "@/lib/types";

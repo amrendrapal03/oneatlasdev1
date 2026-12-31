@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { formatBill, modelHref } from "@/lib/format";
-import { ELO_FLOOR, type Job, type PickModel } from "@/lib/picks";
+import { ELO_FLOOR, type Job } from "@/lib/picks";
+import type { ChartModel } from "@/lib/slim";
 import { scoreText } from "@/lib/verdict";
 
 /*
@@ -17,8 +18,8 @@ const hit = (a: Box, b: Box) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t
 const PAD = { top: 20, right: 8, bottom: 26, left: 32 };
 
 /** Going up in price, each model that beats everything cheaper. */
-function bestBuys(byPrice: PickModel[], job: Job) {
-  const buys: PickModel[] = [];
+function bestBuys(byPrice: ChartModel[], job: Job) {
+  const buys: ChartModel[] = [];
   for (const model of byPrice) {
     const last = buys[buys.length - 1];
     if (!last || (model.scores[job.metric] ?? 0) > (last.scores[job.metric] ?? 0)) buys.push(model);
@@ -26,7 +27,7 @@ function bestBuys(byPrice: PickModel[], job: Job) {
   return buys;
 }
 
-export function FrontierChart({ models, fit = null, job, volume, featured, active, onActive, className }: { models: PickModel[]; /** Models that pass the filters. The rest fade, and the line ignores them. */ fit?: ReadonlySet<string> | null; job: Job; volume: number; /** Always named, and drawn in coral. */ featured: string[]; active: string | null; onActive: (id: string | null) => void; className?: string }) {
+export function FrontierChart({ models, fit = null, job, volume, featured, active, onActive, className }: { models: ChartModel[]; /** Models that pass the filters. The rest fade, and the line ignores them. */ fit?: ReadonlySet<string> | null; job: Job; volume: number; /** Always named, and drawn in coral. */ featured: string[]; active: string | null; onActive: (id: string | null) => void; className?: string }) {
   const root = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 500, h: 460 });
 
@@ -40,16 +41,18 @@ export function FrontierChart({ models, fit = null, job, volume, featured, activ
 
   const rated = useMemo(() => models.filter((model) => model.scores[job.metric] !== undefined).sort((a, b) => a.blended - b.blended), [job, models]);
   const buys = useMemo(() => bestBuys(fit ? rated.filter((model) => fit.has(model.id)) : rated, job), [fit, job, rated]);
-  const layout = useMemo(() => {
+  // Worked out once per size and list, so moving over the chart does not lay it out again.
+  const { x, y, at, path, levels, prices, marked, onLine, names, points } = useMemo(() => {
     const logs = rated.map((model) => Math.log10(model.blended));
     const x0 = Math.min(...logs) - 0.12;
     const x1 = Math.max(...logs) + 0.12;
     const floor = job.elo ? ELO_FLOOR : 0;
     const top = Math.max(...rated.map((model) => model.scores[job.metric] ?? 0));
     const ceiling = top + (top - floor) * 0.08;
+    // Rounded, because server and browser can differ in the last digits of a logarithm.
     const x = (price: number) => Math.round((PAD.left + ((Math.log10(price) - x0) / (x1 - x0)) * (size.w - PAD.left - PAD.right)) * 10) / 10;
     const y = (score: number) => Math.round((size.h - PAD.bottom - (Math.max(0, score - floor) / (ceiling - floor)) * (size.h - PAD.top - PAD.bottom)) * 10) / 10;
-    const at = (model: PickModel) => ({ x: x(model.blended), y: y(model.scores[job.metric] ?? 0) });
+    const at = (model: ChartModel) => ({ x: x(model.blended), y: y(model.scores[job.metric] ?? 0) });
 
     const path = buys.map((model, index) => (index === 0 ? `M${at(model).x} ${at(model).y}` : `H${at(model).x}V${at(model).y}`)).join("") + (buys.length ? `H${size.w - PAD.right}` : "");
     const step = job.elo ? 200 : top > 80 ? 25 : 20;
@@ -59,7 +62,7 @@ export function FrontierChart({ models, fit = null, job, volume, featured, activ
     const marked = new Set(featured);
     const onLine = new Set(buys.map((model) => model.id));
     const taken: Box[] = [...buys, ...rated.filter((model) => marked.has(model.id))].map((model) => ({ l: at(model).x - 5, r: at(model).x + 5, t: at(model).y - 5, b: at(model).y + 5 }));
-    const names = [...featured.map((id) => rated.find((model) => model.id === id)).filter((model): model is PickModel => Boolean(model)), ...[...buys].reverse().filter((model) => !marked.has(model.id))].flatMap((model) => {
+    const names = [...featured.map((id) => rated.find((model) => model.id === id)).filter((model): model is ChartModel => Boolean(model)), ...[...buys].reverse().filter((model) => !marked.has(model.id))].flatMap((model) => {
       const point = at(model);
       const width = model.name.length * (marked.has(model.id) ? 6.9 : 6.4) + 6;
       const spots = [
@@ -77,12 +80,10 @@ export function FrontierChart({ models, fit = null, job, volume, featured, activ
       taken.push(spot.box);
       return [{ model, side: spot.side, left: spot.box.l, right: size.w - spot.box.r, top: spot.box.t }];
     });
-
     const points = rated.map((model) => ({ model, point: at(model) }));
+
     return { x, y, at, path, levels, prices, marked, onLine, names, points };
   }, [buys, featured, job, rated, size.h, size.w]);
-
-  const { x, y, at, path, levels, prices, marked, onLine, names, points } = layout;
 
   const shown = rated.find((model) => model.id === active);
   const tip = shown ? at(shown) : null;

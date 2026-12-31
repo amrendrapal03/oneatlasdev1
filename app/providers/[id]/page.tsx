@@ -6,6 +6,7 @@ import { CarriedTable } from "@/components/directory-tables";
 import { Icon } from "@/components/icons";
 import { PageIntro } from "@/components/page-intro";
 import { getProvider, labBrand, listProviders, offeringsByProvider } from "@/lib/data";
+import { packRows } from "@/lib/pack";
 import { providerHref } from "@/lib/format";
 
 type Params = { id: string };
@@ -80,7 +81,7 @@ export default async function ProviderPage({ params }: { params: Promise<Params>
       ) : null}
 
       <Section id="models" title="Models on this provider" note="Prices in USD per 1M tokens" className="mt-7">
-        <CarriedTable rows={rows} provider={provider.name} />
+        <CarriedTable packed={packRows(rows)} provider={provider.name} />
       </Section>
     </article>
   );

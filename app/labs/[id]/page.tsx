@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ModelExplorer } from "@/components/model-explorer";
 import { PageIntro } from "@/components/page-intro";
-import { getLab, labBrands, listLabs, listModels, providerBrands, snapshotDay } from "@/lib/data";
+import { getLab, listLabs, listModels, snapshotDay } from "@/lib/data";
 import { toRow } from "@/lib/rows";
+import { tableFile } from "@/lib/table-file";
 import { labHref } from "@/lib/format";
 import { capabilityShares, catalogBest, releasesByMonth } from "@/lib/insights";
 
@@ -65,7 +66,7 @@ export default async function LabPage({ params }: { params: Promise<Params> }) {
           }
         />
       </div>
-      <ModelExplorer rows={models.map(toRow)} labs={labBrands()} providers={providerBrands()} lockedLab={lab.id} asOf={snapshotDay()} defaultScope="all" best={catalogBest()} />
+      <ModelExplorer first={tableFile(models.map(toRow))} lockedLab={lab.id} asOf={snapshotDay()} defaultScope="all" best={catalogBest()} />
     </>
   );
 }

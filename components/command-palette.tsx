@@ -5,27 +5,15 @@ import { useRouter } from "next/navigation";
 import { BrandLogo } from "@/components/brand-logo";
 import { Icon } from "@/components/icons";
 import { cn } from "@/lib/cn";
+import { loadSearch, type SearchIndex } from "@/lib/unbuilt";
 
 type Entry = { kind: "Model" | "Lab" | "Provider"; href: string; title: string; sub: string; logo: { id: string; name: string; logo: boolean } };
-
-type Index = {
-  models: [id: string, name: string, lab: string][];
-  labs: [id: string, name: string, logo: boolean, count: number][];
-  providers: [id: string, name: string, logo: boolean, count: number][];
-};
-
-let cache: Promise<Index> | null = null;
-
-function loadIndex() {
-  cache ??= fetch("/search.json").then((res) => res.json() as Promise<Index>);
-  return cache;
-}
 
 export function CommandPalette() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [index, setIndex] = useState<Index | null>(null);
+  const [index, setIndex] = useState<SearchIndex | null>(null);
   const [active, setActive] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
@@ -55,11 +43,11 @@ export function CommandPalette() {
     if (!open) {
       // Warm up index during browser idle so search is instant when user opens it
       const timer = setTimeout(() => {
-        loadIndex().then(setIndex);
+        loadSearch().then(setIndex);
       }, 1500);
       return () => clearTimeout(timer);
     }
-    loadIndex().then(setIndex);
+    loadSearch().then(setIndex);
     const id = requestAnimationFrame(() => input.current?.focus());
     return () => cancelAnimationFrame(id);
   }, [open]);

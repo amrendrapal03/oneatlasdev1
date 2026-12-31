@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useRouter } from "next/navigation";
 import { Icon, SortIcon } from "@/components/icons";
+import { useWide } from "@/components/use-wide";
 import { cn } from "@/lib/cn";
+import { lateModel } from "@/lib/unbuilt";
 
 /*
  * One table for the whole product: sortable header that stays in view, pinned first column,
@@ -121,15 +123,17 @@ export function DataTable<R>({
   mobile?: (row: R) => ReactNode;
 }) {
   const router = useRouter();
+  const wide = useWide();
   const head = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const template = columns.map((column) => `minmax(${column.width}px, ${column.width}fr)`).join(" ");
   const minWidth = columns.reduce((sum, column) => sum + column.width, 0);
 
-  useScrollSync(head, body);
+  useScrollSync(head, body, wide);
 
   return (
     <>
+      {mobile && wide === false ? null : (
       <div role="table" aria-label={label} aria-rowcount={total + 1} className={cn(mobile && "max-md:hidden")}>
         <div ref={head} role="rowgroup" className="dt-head">
           <div role="row" className="dt-row" style={{ gridTemplateColumns: template, minWidth }}>
@@ -168,12 +172,12 @@ export function DataTable<R>({
                 data-href={href}
                 className="dt-row dt-tr"
                 style={{ gridTemplateColumns: template, minWidth }}
-                onMouseEnter={href ? () => router.prefetch(href) : undefined}
                 onClick={
                   href
                     ? (event) => {
                         if ((event.target as HTMLElement).closest("a, button") || window.getSelection()?.toString()) return;
                         if (event.metaKey || event.ctrlKey) window.open(href, "_blank");
+                        else if (lateModel(new URL(href, window.location.origin).pathname)) window.location.assign(href);
                         else router.push(href);
                       }
                     : undefined
@@ -189,7 +193,8 @@ export function DataTable<R>({
           })}
         </div>
       </div>
-      {mobile ? (
+      )}
+      {mobile && wide !== true ? (
         <ul aria-label={label} className="divide-y divide-hairline bg-surface px-4 md:hidden">
           {rows.map((row) => (
             <li key={rowKey(row)}>{mobile(row)}</li>
@@ -201,7 +206,7 @@ export function DataTable<R>({
 }
 
 /** Keeps the sticky header and the body scrolled to the same place sideways. */
-function useScrollSync(head: RefObject<HTMLDivElement | null>, body: RefObject<HTMLDivElement | null>) {
+function useScrollSync(head: RefObject<HTMLDivElement | null>, body: RefObject<HTMLDivElement | null>, shown: boolean | null) {
   useEffect(() => {
     const a = head.current;
     const b = body.current;
@@ -220,7 +225,7 @@ function useScrollSync(head: RefObject<HTMLDivElement | null>, body: RefObject<H
       a.removeEventListener("scroll", fromHead);
       b.removeEventListener("scroll", fromBody);
     };
-  }, [body, head]);
+  }, [body, head, shown]);
 }
 
 /** Table with its own sorting and paging, for pages that need no shared state. */

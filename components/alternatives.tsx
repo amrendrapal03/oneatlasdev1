@@ -1,17 +1,20 @@
 "use client";
 
-import Link from "next/link";
-import { useState } from "react";
+import Link from "@/components/link";
+import { useMemo, useState } from "react";
 import { FrontierChart } from "@/components/frontier-chart";
 import { VolumeControl } from "@/components/volume-control";
 import { formatBill, modelHref } from "@/lib/format";
+import { unpackRows, type Packed } from "@/lib/pack";
+import type { ChartModel } from "@/lib/slim";
 import type { Job, PickModel } from "@/lib/picks";
 import { scoreText, type Alternative } from "@/lib/verdict";
 import { useVolume } from "@/lib/workload";
 
 /** One model beside the models worth weighing it against, as a table and on the chart. */
-export function Alternatives({ subject, alternatives, job, field }: { subject: PickModel; alternatives: Alternative[]; job: Job; field: PickModel[] }) {
+export function Alternatives({ subject, alternatives, job, field }: { subject: PickModel; alternatives: Alternative[]; job: Job; field: Packed<ChartModel> }) {
   const volume = useVolume();
+  const models = useMemo(() => unpackRows(field), [field]);
   const [active, setActive] = useState<string | null>(null);
   const bill = (model: PickModel) => formatBill((model.blended * volume) / 1_000_000);
   return (
@@ -52,7 +55,7 @@ export function Alternatives({ subject, alternatives, job, field }: { subject: P
       </div>
       <div className="flex min-w-0 flex-col border-hairline px-4 py-3 max-xl:border-t xl:border-l">
         <p className="text-[0.8125rem] text-muted">{job.test} against cost a month</p>
-        <FrontierChart models={field} job={job} volume={volume} featured={[subject.id, ...alternatives.slice(0, 2).map((item) => item.model.id)]} active={active} onActive={setActive} className="mt-1 h-64 xl:h-auto xl:min-h-60 xl:flex-1" />
+        <FrontierChart models={models} job={job} volume={volume} featured={[subject.id, ...alternatives.slice(0, 2).map((item) => item.model.id)]} active={active} onActive={setActive} className="mt-1 h-64 xl:h-auto xl:min-h-60 xl:flex-1" />
       </div>
     </div>
   );

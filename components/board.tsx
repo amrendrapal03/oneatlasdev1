@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 import { Choose } from "@/components/choose";
@@ -10,6 +10,7 @@ import { FrontierChart } from "@/components/frontier-chart";
 import { Flag, ModalityList } from "@/components/model-cells";
 import { VOLUME_CHOICES } from "@/components/volume-control";
 import { cn } from "@/lib/cn";
+import { unpackRows, type Packed } from "@/lib/pack";
 import { compareHref } from "@/lib/compare-href";
 import { formatBill, formatDate, formatMonth, formatPrice, formatTokens, modelHref } from "@/lib/format";
 import { CLOSE_ELO, CLOSE_SHARE, JOBS, jobOf, lineup, MIN_PROVIDERS, NEEDS, type BoardModel, type Job, type JobId, type Lineup, type NeedId, type Pick } from "@/lib/picks";
@@ -99,7 +100,8 @@ function answer({ picks }: Lineup, elo?: boolean) {
 }
 
 /** The whole product on one screen: say what it is for, get ranked answers, the bill, and the evidence. */
-export function Board({ models }: { models: BoardModel[] }) {
+export function Board({ packed }: { packed: Packed<BoardModel> }) {
+  const models = useMemo(() => unpackRows(packed), [packed]);
   const volume = useVolume();
   const [jobId, setJobId] = useState<JobId>("everyday");
   const [needs, setNeeds] = useState<NeedId[]>([]);
@@ -145,6 +147,7 @@ export function Board({ models }: { models: BoardModel[] }) {
   const bill = (blended: number | null) => formatBill(blended === null ? null : (blended * volume) / 1_000_000);
   const columns = lensColumns(lens, job);
   const narrowed = needs.length > 0 || budget !== null;
+  const featured = useMemo(() => picks.map((pick) => pick.model.id), [picks]);
   const fit = useMemo(() => (narrowed ? new Set(eligible.map((model) => model.id)) : null), [eligible, narrowed]);
   const toggle = (id: NeedId) => (setNeeds(needs.includes(id) ? needs.filter((item) => item !== id) : [...needs, id]), setExtra(0));
   const clear = () => (setNeeds([]), setBudget(null), setExtra(0));
@@ -281,7 +284,7 @@ export function Board({ models }: { models: BoardModel[] }) {
               <h2 className="font-semibold">{job.test} against cost</h2>
               <p className="text-[0.8125rem] text-muted">{narrowed ? `${eligible.length} of ${rated.length} fit` : `${rated.length} rated`}</p>
             </div>
-            <FrontierChart models={models} fit={fit} job={job} volume={volume} featured={picks.map((pick) => pick.model.id)} active={active} onActive={setActive} className="mt-2 h-72 lg:h-auto lg:max-h-[31rem] lg:min-h-[24rem] lg:flex-1" />
+            <FrontierChart models={models} fit={fit} job={job} volume={volume} featured={featured} active={active} onActive={setActive} className="mt-2 h-72 lg:h-auto lg:max-h-[31rem] lg:min-h-[24rem] lg:flex-1" />
             <p className="mt-3 text-[0.8125rem] text-muted">The line is the best score at each price. Below it, something better costs the same or less.</p>
           </div>
           <div className="board-foot">

@@ -6,6 +6,13 @@ function escapeAttr(str) {
     .replace(/>/g, "&gt;");
 }
 
+/** Same sum as lib/shard.ts: which small file holds a model's record. */
+function shardOf(id) {
+  let sum = 0;
+  for (let at = 0; at < id.length; at++) sum = (sum * 31 + id.charCodeAt(at)) % 65521;
+  return (sum % 256).toString(16).padStart(2, "0");
+}
+
 export async function onRequest(context) {
   const url = new URL(context.request.url);
 
@@ -40,18 +47,18 @@ export async function onRequest(context) {
 
   const res = await context.env.ASSETS.fetch(context.request);
 
-  // Edge-SSR SEO + zero-404 fallback for all 5,828 /models/* routes
-  if (res.status === 404 && url.pathname.startsWith("/models/")) {
+  // Models without a page of their own share one, filled in from a small record.
+  if (res.status === 404 && url.pathname.startsWith("/models/") && !url.pathname.endsWith(".txt")) {
     const modelId = decodeURIComponent(url.pathname.replace(/^\/models\//, "").replace(/\/+$/, ""));
-    const [fbRes, apiRes] = await Promise.all([
+    const [fbRes, recordRes] = await Promise.all([
       context.env.ASSETS.fetch(new Request(new URL("/model/index.html", url.origin), context.request)),
-      context.env.ASSETS.fetch(new URL("/v1/directory.json", url.origin)),
+      context.env.ASSETS.fetch(new URL(`/data/m/${shardOf(modelId)}.json`, url.origin)),
     ]);
 
     let model = null;
-    if (apiRes.ok) {
-      const apiJson = await apiRes.json();
-      model = apiJson.models?.[modelId] || null;
+    if (recordRes.ok) {
+      const records = await recordRes.json();
+      model = records[modelId]?.model || null;
     }
 
     if (!model) {

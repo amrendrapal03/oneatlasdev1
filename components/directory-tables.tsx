@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useMemo, useState, type ReactNode } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 import { SortedTable, type Column } from "@/components/data-table";
@@ -9,6 +9,7 @@ import { Icon } from "@/components/icons";
 import { Score } from "@/components/score";
 import { Flag, ModelName, Price, Text, Tokens } from "@/components/model-cells";
 import { formatDate, formatPrice, formatTokens, labHref, modelHref, providerHref } from "@/lib/format";
+import { unpackRows, type Packed } from "@/lib/pack";
 import type { Brand, Cost } from "@/lib/types";
 
 /* The labs list, the providers list, and the models of one provider. */
@@ -46,7 +47,8 @@ export type LabRow = { id: string; name: string; logo: boolean; models: number; 
 
 const labTie = (a: LabRow, b: LabRow) => b.providers - a.providers || b.models - a.models || a.name.localeCompare(b.name);
 
-export function LabsTable({ rows }: { rows: LabRow[] }) {
+export function LabsTable({ packed }: { packed: Packed<LabRow> }) {
+  const rows = useMemo(() => unpackRows(packed), [packed]);
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
   const shown = useMemo(() => (needle ? rows.filter((row) => `${row.name} ${row.id}`.toLowerCase().includes(needle)) : rows), [needle, rows]);
@@ -105,7 +107,8 @@ export type ProviderRow = { id: string; name: string; logo: boolean; models: num
 
 const providerTie = (a: ProviderRow, b: ProviderRow) => b.models - a.models || a.name.localeCompare(b.name);
 
-export function ProvidersTable({ rows }: { rows: ProviderRow[] }) {
+export function ProvidersTable({ packed }: { packed: Packed<ProviderRow> }) {
+  const rows = useMemo(() => unpackRows(packed), [packed]);
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
   const shown = useMemo(() => (needle ? rows.filter((row) => `${row.name} ${row.id}`.toLowerCase().includes(needle)) : rows), [needle, rows]);
@@ -188,7 +191,8 @@ const CARRIED: Column<CarriedRow>[] = [
   { key: "updated", label: "Updated", width: 116, align: "right", sort: (row) => row.lastUpdated, cell: (row) => <Text value={formatDate(row.lastUpdated)} quiet /> },
 ];
 
-export function CarriedTable({ rows, provider }: { rows: CarriedRow[]; provider: string }) {
+export function CarriedTable({ packed, provider }: { packed: Packed<CarriedRow>; provider: string }) {
+  const rows = useMemo(() => unpackRows(packed), [packed]);
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
   const shown = useMemo(() => (needle ? rows.filter((row) => `${row.name} ${row.modelId} ${row.lab.name}`.toLowerCase().includes(needle)) : rows), [needle, rows]);

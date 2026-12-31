@@ -166,6 +166,33 @@ export type ModelRow = Omit<
   facts: Facts;
 };
 
+/** A model as the public API gives it. */
+export type ApiRecord = {
+  id: string;
+  name: string;
+  lab: string;
+  family: string | null;
+  description: string | null;
+  type: string;
+  status: string;
+  open_weights: boolean | null;
+  reasoning: boolean | null;
+  tool_call: boolean | null;
+  structured_output: boolean | null;
+  temperature: boolean | null;
+  attachment: boolean | null;
+  modalities: { input: string[]; output: string[] };
+  limit: { context: number | null; input: number | null; output: number | null };
+  cost: Cost;
+  benchmarks: Record<string, number | null | undefined>;
+  primary_provider?: string;
+  providers: string[];
+  offering_count: number;
+  release_date: string | null;
+  last_updated: string | null;
+  knowledge: string | null;
+};
+
 /** One provider's price for a model, in USD per 1M tokens. */
 export type Listing = { provider: string; input: number; output: number; blended: number };
 

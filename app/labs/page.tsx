@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LabsTable, type LabRow } from "@/components/directory-tables";
 import { PageIntro } from "@/components/page-intro";
+import { packRows } from "@/lib/pack";
 import { factsFor } from "@/lib/facts";
 import { blendedPrice } from "@/lib/format";
 import type { Model } from "@/lib/types";
@@ -52,7 +53,7 @@ export default function LabsPage() {
         ]}
       />
       <div>
-        <LabsTable rows={rows} />
+        <LabsTable packed={packRows(rows)} />
       </div>
     </div>
   );

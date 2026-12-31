@@ -3,6 +3,7 @@ import { CatalogSize, Costs, ForDevelopers, LabsAndNew, OpenOrClosed, Questions,
 import { JsonLd } from "@/components/page-intro";
 import { listModels } from "@/lib/data";
 import { modelHref } from "@/lib/format";
+import { packRows } from "@/lib/pack";
 import { boardModels } from "@/lib/pick-data";
 import { site } from "@/lib/site";
 
@@ -10,7 +11,7 @@ export default function Home() {
   const models = listModels();
   return (
     <>
-      <Board models={boardModels()} />
+      <Board packed={packRows(boardModels())} />
       <Roles />
       <UseCases />
       <Costs />

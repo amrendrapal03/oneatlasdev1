@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useState } from "react";
+import Link from "@/components/link";
+import { useMemo, useState } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 import { FrontierChart } from "@/components/frontier-chart";
 import { VolumeControl } from "@/components/volume-control";
@@ -9,14 +9,18 @@ import { cn } from "@/lib/cn";
 import { compareHref } from "@/lib/compare-href";
 import { formatBill, modelHref } from "@/lib/format";
 import type { LeaderPick } from "@/lib/leaders";
-import type { Job, PickModel } from "@/lib/picks";
+import { unpackRows, type Packed } from "@/lib/pack";
+import type { Job } from "@/lib/picks";
+import type { ChartModel } from "@/lib/slim";
 import { scoreText } from "@/lib/verdict";
 import { useVolume } from "@/lib/workload";
 
 /** Which one to choose from this board, beside where everyone stands on score and cost. */
-export function LeaderStage({ picks, field, job, title }: { picks: LeaderPick[]; field: PickModel[]; job: Job; title: string }) {
+export function LeaderStage({ picks, field, job, title }: { picks: LeaderPick[]; field: Packed<ChartModel>; job: Job; title: string }) {
   const volume = useVolume();
+  const models = useMemo(() => unpackRows(field), [field]);
   const [active, setActive] = useState<string | null>(null);
+  const featured = useMemo(() => picks.map((pick) => pick.model.id), [picks]);
   if (picks.length === 0) return null;
   return (
     <section aria-label="Which one to choose" className="stage mb-8">
@@ -54,9 +58,9 @@ export function LeaderStage({ picks, field, job, title }: { picks: LeaderPick[];
       <div className="stage-side">
         <div className="flex h-11 items-center justify-between gap-4 border-b border-line">
           <h2 className="truncate font-semibold">{title}</h2>
-          <p className="shrink-0 text-[0.8125rem] text-muted">{field.length} models</p>
+          <p className="shrink-0 text-[0.8125rem] text-muted">{field.n} models</p>
         </div>
-        <FrontierChart models={field} job={job} volume={volume} featured={picks.map((pick) => pick.model.id)} active={active} onActive={setActive} className="mt-2 h-80 xl:h-auto xl:min-h-80 xl:flex-1" />
+        <FrontierChart models={models} job={job} volume={volume} featured={featured} active={active} onActive={setActive} className="mt-2 h-80 xl:h-auto xl:min-h-80 xl:flex-1" />
         <p className="pt-2 pb-3 text-[0.8125rem] text-muted">The line is the best score at each price. Hover a point to see which model it is.</p>
       </div>
     </section>

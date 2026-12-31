@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ProvidersTable } from "@/components/directory-tables";
 import { PageIntro } from "@/components/page-intro";
 import { listModels, listProviders } from "@/lib/data";
+import { packRows } from "@/lib/pack";
 import { cheapestSellers, factsFor } from "@/lib/facts";
 
 export const metadata: Metadata = {
@@ -34,7 +35,7 @@ export default function ProvidersPage() {
       />
       <div>
         <ProvidersTable
-          rows={providers.map((provider) => ({
+          packed={packRows(providers.map((provider) => ({
             id: provider.id,
             name: provider.name,
             logo: provider.logo,
@@ -45,7 +46,7 @@ export default function ProvidersPage() {
             api: provider.api,
             tested: tested.get(provider.id) ?? 0,
             cheapest: cheapest.get(provider.id) ?? 0,
-          }))}
+          })))}
         />
       </div>
     </div>

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { ModelExplorer } from "@/components/model-explorer";
 import { PageIntro } from "@/components/page-intro";
-import { labBrands, listModels, providerBrands, snapshotDay } from "@/lib/data";
-import { toRow } from "@/lib/rows";
+import { snapshotDay } from "@/lib/data";
+import { catalogBest } from "@/lib/insights";
+import { allRows, firstPage, tableFile } from "@/lib/table-file";
 
 export const metadata: Metadata = {
   title: "All AI models",
@@ -11,14 +12,14 @@ export const metadata: Metadata = {
 };
 
 export default function ModelsPage() {
-  const models = listModels();
-  const testedRows = models.map(toRow).filter((row) => row.tested);
+  const rows = allRows();
+  const { page, start, tested } = firstPage(rows);
   return (
     <>
       <div className="wrap">
         <PageIntro title="Models" description="Pick a view for your question: how good, how much, what it can do, or how safe a bet. The address keeps your filters." />
       </div>
-      <ModelExplorer rows={testedRows} totalCount={models.length} allRowsUrl="/models-all.json" labs={labBrands()} providers={providerBrands()} asOf={snapshotDay()} />
+      <ModelExplorer first={tableFile(page)} later={{ tested, all: rows.length, start }} asOf={snapshotDay()} best={catalogBest()} />
     </>
   );
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { BrandLogo } from "@/components/brand-logo";
 import { LeaderboardShell } from "@/components/leaderboard-shell";
 import { PageIntro } from "@/components/page-intro";

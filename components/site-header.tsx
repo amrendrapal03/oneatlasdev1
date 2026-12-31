@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { CommandPalette } from "@/components/command-palette";
 import { Logo } from "@/components/logo";
 import { Nav } from "@/components/nav";

@@ -3,7 +3,7 @@ import path from "node:path";
 import type { Metadata } from "next";
 import { ChangelogView, type ChangelogEntry } from "@/components/changelog-view";
 import { PageIntro } from "@/components/page-intro";
-import { labBrands } from "@/lib/data";
+import { labsOf } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Model Changelog",
@@ -40,7 +40,7 @@ export default function ChangelogPage() {
         }
       />
       <div>
-        <ChangelogView entries={entries} labs={labBrands()} />
+        <ChangelogView entries={entries} labs={labsOf(entries.map((entry) => entry.lab))} />
       </div>
     </div>
   );

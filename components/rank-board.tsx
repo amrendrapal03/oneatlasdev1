@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import { useMemo, useState } from "react";
+import Link from "@/components/link";
 import { BrandLogo } from "@/components/brand-logo";
 import { Score } from "@/components/score";
 import { SortedTable, type Column } from "@/components/data-table";
@@ -9,8 +9,12 @@ import { FilterMenu, OptionList, SearchField, type Option } from "@/components/f
 import { Bill, brandOf, Flag, ModalityList, ModelName, Price, Text, Tokens, Weights } from "@/components/model-cells";
 import { cn } from "@/lib/cn";
 import { blendedPrice, formatDate, formatPrice, formatTokens, modelHref } from "@/lib/format";
+import { unpackRows, type Packed } from "@/lib/pack";
+import { formatBoardValue, getBoard, rank } from "@/lib/rankings";
+import { ALL_URL, load, warm } from "@/lib/remote";
+import type { TableFile } from "@/lib/table-file";
 import { VolumeControl } from "@/components/volume-control";
-import type { Brand } from "@/lib/types";
+import type { Brand, Model, ModelRow } from "@/lib/types";
 import { TESTS } from "@/lib/verdict";
 
 export type RankRow = {
@@ -54,13 +58,42 @@ const CAPS = [
 
 const flag = (value: boolean | null) => (value === null ? null : value ? 1 : 0);
 
+/** One board over the full catalog. The table rows carry every field that these boards rank by. */
+function rowsFor(key: string, rows: ModelRow[]): RankRow[] {
+  const board = getBoard(key);
+  if (!board) return [];
+  return rank(rows as unknown as Model[], board).map(({ model, value, rank: place }) => {
+    const row = model as unknown as ModelRow;
+    return {
+      id: row.id,
+      name: row.name,
+      lab: row.lab,
+      rank: place,
+      value,
+      display: formatBoardValue(board.format, value),
+      providerCount: row.providerCount,
+      context: row.context,
+      outputLimit: row.outputLimit,
+      input: row.cost.input,
+      output: row.cost.output,
+      releaseDate: row.releaseDate,
+      openWeights: row.openWeights,
+      reads: row.input,
+      reasoning: row.reasoning,
+      tools: row.toolCall,
+      json: row.structuredOutput,
+      intelligence: row.intelligence,
+      tests: row.facts.tests,
+    };
+  });
+}
+
 const byRank = (a: RankRow, b: RankRow) => a.rank - b.rank;
 
 export function RankBoard({
-  rows: initialEvery,
-  totalCount,
-  allRowsUrl,
-  labs,
+  packed,
+  more = null,
+  labs: sentLabs,
   metric,
   best,
   elo = false,
@@ -69,11 +102,9 @@ export function RankBoard({
   hash,
   testedFirst = false,
 }: {
-  rows: RankRow[];
-  /** Total rows on the board when `rows` only includes tested rows initially. */
-  totalCount?: number;
-  /** Optional static JSON endpoint to lazy-load all rows when switching to All. */
-  allRowsUrl?: string;
+  packed: Packed<RankRow>;
+  /** The board to rebuild from the whole catalog, and how many models it holds. */
+  more?: { board: string; total: number } | null;
   labs: Record<string, Brand>;
   metric: string;
   /** Best known score, when the metric is one. */
@@ -86,30 +117,22 @@ export function RankBoard({
   /** Open on models with a published score, and offer the rest. */
   testedFirst?: boolean;
 }) {
-  const [every, setEvery] = useState<RankRow[]>(initialEvery);
-  const [loadingAll, setLoadingAll] = useState(false);
-  const loadedAll = useRef(!allRowsUrl);
+  const sent = useMemo(() => unpackRows(packed), [packed]);
+  const [full, setFull] = useState<RankRow[] | null>(null);
+  const [fullLabs, setFullLabs] = useState<Record<string, Brand> | null>(null);
+  const labs = fullLabs ?? sentLabs;
+  const every = full ?? sent;
   const [all, setAll] = useState(!testedFirst);
 
-  useEffect(() => {
-    if (!all || !allRowsUrl || loadedAll.current) return;
-    let cancelled = false;
-    setLoadingAll(true);
-    fetch(allRowsUrl)
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
-      .then((data: RankRow[]) => {
-        if (cancelled) return;
-        loadedAll.current = true;
-        setEvery(data);
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (!cancelled) setLoadingAll(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [all, allRowsUrl]);
+  /** Every model on the board is a long list, so it is only fetched when someone asks for it. */
+  function showAll() {
+    if (full || !more) return setAll(true);
+    load<TableFile>(ALL_URL).then((file) => {
+      setFull(rowsFor(more.board, unpackRows(file.rows)));
+      setFullLabs(Object.fromEntries(unpackRows(file.labs).map((brand) => [brand.id, brand])));
+      setAll(true);
+    }, () => undefined);
+  }
   // Places are counted within the list on screen, so the first row is always number one.
   const rows = useMemo(() => {
     if (all) return every;
@@ -209,9 +232,8 @@ export function RankBoard({
           <button type="button" className="tab" aria-pressed={!all} onClick={() => setAll(false)}>
             {every.filter((row) => row.tests > 0).length.toLocaleString("en-US")} tested
           </button>
-          <button type="button" className="tab" aria-pressed={all} onClick={() => setAll(true)}>
-            All {(totalCount ?? every.length).toLocaleString("en-US")}
-            {loadingAll ? "…" : ""}
+          <button type="button" className="tab" aria-pressed={all} onPointerEnter={() => more && warm(ALL_URL)} onClick={showAll}>
+            All {(more?.total ?? every.length).toLocaleString("en-US")}
           </button>
         </div>
       ) : null}
