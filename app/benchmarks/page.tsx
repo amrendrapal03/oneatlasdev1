@@ -3,7 +3,7 @@ import Link from "next/link";
 import { BenchTable, type BenchColumn, type BenchRow } from "@/components/bench-table";
 import { BrandLogo } from "@/components/brand-logo";
 import { PageIntro } from "@/components/page-intro";
-import { arenaBenchmarks, INDEX_BENCHMARKS, scoreOf } from "@/lib/benchmarks";
+import { arenaBenchmarks, DOMAIN_BENCHMARKS, INDEX_BENCHMARKS, scoreOf } from "@/lib/benchmarks";
 import { labBrand, labBrands, listModels } from "@/lib/data";
 import { blendedPrice, formatScore } from "@/lib/format";
 
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default function BenchmarksPage() {
   const models = listModels();
   const arena = arenaBenchmarks(models);
-  const defs = [...INDEX_BENCHMARKS, ...arena.slice(0, 8)];
+  const defs = [...INDEX_BENCHMARKS, ...DOMAIN_BENCHMARKS, ...arena.slice(0, 6)];
   const columns: BenchColumn[] = defs.map((bench) => ({
     key: bench.key,
     label: bench.short,

@@ -43,6 +43,7 @@ export type ModelMetadata = {
   };
   aa: { intelligence: number | null; coding: number | null; agentic: number | null } | null;
   arena: ArenaEntry[];
+  domains?: Record<string, number | null>;
 };
 
 export type Model = {

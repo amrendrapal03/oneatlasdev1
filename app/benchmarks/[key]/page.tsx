@@ -5,7 +5,7 @@ import { BrandLogo } from "@/components/brand-logo";
 import { Meter, Section } from "@/components/detail";
 import { ExternalIcon } from "@/components/icons";
 import { Crumbs } from "@/components/page-intro";
-import { arenaBenchmarks, arenaEntry, INDEX_BENCHMARKS, scoreOf } from "@/lib/benchmarks";
+import { arenaBenchmarks, arenaEntry, DOMAIN_BENCHMARKS, INDEX_BENCHMARKS, scoreOf } from "@/lib/benchmarks";
 import { cn } from "@/lib/cn";
 import { labBrand, listModels } from "@/lib/data";
 import { formatPrice, formatScore, formatTokens, modelHref } from "@/lib/format";
@@ -15,7 +15,7 @@ type Params = { key: string };
 export const dynamicParams = false;
 
 function allBenchmarks() {
-  return [...INDEX_BENCHMARKS, ...arenaBenchmarks(listModels())];
+  return [...INDEX_BENCHMARKS, ...DOMAIN_BENCHMARKS, ...arenaBenchmarks(listModels())];
 }
 
 export function generateStaticParams() {
