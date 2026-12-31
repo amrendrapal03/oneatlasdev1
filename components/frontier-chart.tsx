@@ -40,43 +40,49 @@ export function FrontierChart({ models, fit = null, job, volume, featured, activ
 
   const rated = useMemo(() => models.filter((model) => model.scores[job.metric] !== undefined).sort((a, b) => a.blended - b.blended), [job, models]);
   const buys = useMemo(() => bestBuys(fit ? rated.filter((model) => fit.has(model.id)) : rated, job), [fit, job, rated]);
-  const logs = rated.map((model) => Math.log10(model.blended));
-  const x0 = Math.min(...logs) - 0.12;
-  const x1 = Math.max(...logs) + 0.12;
-  const floor = job.elo ? ELO_FLOOR : 0;
-  const top = Math.max(...rated.map((model) => model.scores[job.metric] ?? 0));
-  const ceiling = top + (top - floor) * 0.08;
-  // Rounded, because server and browser can differ in the last digits of a logarithm.
-  const x = (price: number) => Math.round((PAD.left + ((Math.log10(price) - x0) / (x1 - x0)) * (size.w - PAD.left - PAD.right)) * 10) / 10;
-  const y = (score: number) => Math.round((size.h - PAD.bottom - (Math.max(0, score - floor) / (ceiling - floor)) * (size.h - PAD.top - PAD.bottom)) * 10) / 10;
-  const at = (model: PickModel) => ({ x: x(model.blended), y: y(model.scores[job.metric] ?? 0) });
+  const layout = useMemo(() => {
+    const logs = rated.map((model) => Math.log10(model.blended));
+    const x0 = Math.min(...logs) - 0.12;
+    const x1 = Math.max(...logs) + 0.12;
+    const floor = job.elo ? ELO_FLOOR : 0;
+    const top = Math.max(...rated.map((model) => model.scores[job.metric] ?? 0));
+    const ceiling = top + (top - floor) * 0.08;
+    const x = (price: number) => Math.round((PAD.left + ((Math.log10(price) - x0) / (x1 - x0)) * (size.w - PAD.left - PAD.right)) * 10) / 10;
+    const y = (score: number) => Math.round((size.h - PAD.bottom - (Math.max(0, score - floor) / (ceiling - floor)) * (size.h - PAD.top - PAD.bottom)) * 10) / 10;
+    const at = (model: PickModel) => ({ x: x(model.blended), y: y(model.scores[job.metric] ?? 0) });
 
-  const path = buys.map((model, index) => (index === 0 ? `M${at(model).x} ${at(model).y}` : `H${at(model).x}V${at(model).y}`)).join("") + (buys.length ? `H${size.w - PAD.right}` : "");
-  const step = job.elo ? 200 : top > 80 ? 25 : 20;
-  const levels = Array.from({ length: Math.floor((ceiling - floor) / step) + 1 }, (_, index) => floor + index * step);
-  const prices = [0.01, 0.1, 1, 10, 100].filter((price) => x(price) > PAD.left + 8 && x(price) < size.w - 30);
+    const path = buys.map((model, index) => (index === 0 ? `M${at(model).x} ${at(model).y}` : `H${at(model).x}V${at(model).y}`)).join("") + (buys.length ? `H${size.w - PAD.right}` : "");
+    const step = job.elo ? 200 : top > 80 ? 25 : 20;
+    const levels = Array.from({ length: Math.floor((ceiling - floor) / step) + 1 }, (_, index) => floor + index * step);
+    const prices = [0.01, 0.1, 1, 10, 100].filter((price) => x(price) > PAD.left + 8 && x(price) < size.w - 30);
 
-  const marked = new Set(featured);
-  const onLine = new Set(buys.map((model) => model.id));
-  const taken: Box[] = [...buys, ...rated.filter((model) => marked.has(model.id))].map((model) => ({ l: at(model).x - 5, r: at(model).x + 5, t: at(model).y - 5, b: at(model).y + 5 }));
-  const names = [...featured.map((id) => rated.find((model) => model.id === id)).filter((model): model is PickModel => Boolean(model)), ...[...buys].reverse().filter((model) => !marked.has(model.id))].flatMap((model) => {
-    const point = at(model);
-    const width = model.name.length * (marked.has(model.id) ? 6.9 : 6.4) + 6;
-    const spots = [
-      { side: "l", box: { l: point.x - 10 - width, r: point.x - 8, t: point.y - 22, b: point.y - 2 } },
-      { side: "r", box: { l: point.x + 9, r: point.x + 11 + width, t: point.y - 2, b: point.y + 18 } },
-      { side: "r", box: { l: point.x + 9, r: point.x + 11 + width, t: point.y - 22, b: point.y - 2 } },
-      { side: "l", box: { l: point.x - 10 - width, r: point.x - 8, t: point.y + 2, b: point.y + 22 } },
-      { side: "l", box: { l: point.x - width / 2, r: point.x + width / 2, t: point.y + 10, b: point.y + 30 } },
-      { side: "r", box: { l: size.w - width - 2, r: size.w - 2, t: point.y + 9, b: point.y + 29 } },
-      { side: "r", box: { l: size.w - width - 2, r: size.w - 2, t: point.y - 30, b: point.y - 10 } },
-    ].filter((item) => item.box.l > PAD.left - 30 && item.box.r < size.w && item.box.l - point.x < 40 && point.x - item.box.r < 40);
-    const crowd = (box: Box) => taken.filter((other) => hit(box, other)).length;
-    const spot = spots.find((item) => crowd(item.box) === 0) ?? (marked.has(model.id) ? spots.toSorted((a, b) => crowd(a.box) - crowd(b.box))[0] : undefined);
-    if (!spot) return [];
-    taken.push(spot.box);
-    return [{ model, side: spot.side, left: spot.box.l, right: size.w - spot.box.r, top: spot.box.t }];
-  });
+    const marked = new Set(featured);
+    const onLine = new Set(buys.map((model) => model.id));
+    const taken: Box[] = [...buys, ...rated.filter((model) => marked.has(model.id))].map((model) => ({ l: at(model).x - 5, r: at(model).x + 5, t: at(model).y - 5, b: at(model).y + 5 }));
+    const names = [...featured.map((id) => rated.find((model) => model.id === id)).filter((model): model is PickModel => Boolean(model)), ...[...buys].reverse().filter((model) => !marked.has(model.id))].flatMap((model) => {
+      const point = at(model);
+      const width = model.name.length * (marked.has(model.id) ? 6.9 : 6.4) + 6;
+      const spots = [
+        { side: "l", box: { l: point.x - 10 - width, r: point.x - 8, t: point.y - 22, b: point.y - 2 } },
+        { side: "r", box: { l: point.x + 9, r: point.x + 11 + width, t: point.y - 2, b: point.y + 18 } },
+        { side: "r", box: { l: point.x + 9, r: point.x + 11 + width, t: point.y - 22, b: point.y - 2 } },
+        { side: "l", box: { l: point.x - 10 - width, r: point.x - 8, t: point.y + 2, b: point.y + 22 } },
+        { side: "l", box: { l: point.x - width / 2, r: point.x + width / 2, t: point.y + 10, b: point.y + 30 } },
+        { side: "r", box: { l: size.w - width - 2, r: size.w - 2, t: point.y + 9, b: point.y + 29 } },
+        { side: "r", box: { l: size.w - width - 2, r: size.w - 2, t: point.y - 30, b: point.y - 10 } },
+      ].filter((item) => item.box.l > PAD.left - 30 && item.box.r < size.w && item.box.l - point.x < 40 && point.x - item.box.r < 40);
+      const crowd = (box: Box) => taken.filter((other) => hit(box, other)).length;
+      const spot = spots.find((item) => crowd(item.box) === 0) ?? (marked.has(model.id) ? spots.toSorted((a, b) => crowd(a.box) - crowd(b.box))[0] : undefined);
+      if (!spot) return [];
+      taken.push(spot.box);
+      return [{ model, side: spot.side, left: spot.box.l, right: size.w - spot.box.r, top: spot.box.t }];
+    });
+
+    const points = rated.map((model) => ({ model, point: at(model) }));
+    return { x, y, at, path, levels, prices, marked, onLine, names, points };
+  }, [buys, featured, job, rated, size.h, size.w]);
+
+  const { x, y, at, path, levels, prices, marked, onLine, names, points } = layout;
 
   const shown = rated.find((model) => model.id === active);
   const tip = shown ? at(shown) : null;
@@ -100,8 +106,7 @@ export function FrontierChart({ models, fit = null, job, volume, featured, activ
           {index === prices.length - 1 && size.w > 500 ? " a month" : ""}
         </span>
       ))}
-      {rated.map((model) => {
-        const point = at(model);
+      {points.map(({ model, point }) => {
         const strong = marked.has(model.id);
         return (
           <Link
