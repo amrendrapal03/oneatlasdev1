@@ -24,5 +24,5 @@ export const site = {
   githubUrl: "https://github.com/amrendrapal03/oneatlasdev1",
   tagline: "Find the right AI model",
   description:
-    "Test scores, real costs, and providers for more than 5,000 AI models. See what to use for your work, compare the options, and find where to run them.",
+    "OneAtlas - The open index for AI models. Live specs, pricing, benchmarks, and providers - on the web, JSON API, and SDK.",
 } as const;
