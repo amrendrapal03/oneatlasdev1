@@ -10,9 +10,9 @@ An open-source database and edge API of AI model specifications, pricing, contex
 
 ## Overview
 
-- **Unified Catalog (`5,828` Models):** Provider-agnostic model metadata merged and deduplicated from `models.dev`, `OpenRouter`, and `LiteLLM`.
-- **Per-Provider Pricing & Offerings:** Side-by-side input/output token pricing, cache read/write rates, context/output windows, and modalities across `470` providers.
-- **Benchmarks & Rankings:** Intelligence Index, Coding & Agentic Index, and Design Arena ELO comparisons.
+- **Unified Catalog (`5,828` Models):** Provider-agnostic model specifications, context/output windows, modalities, and capabilities.
+- **Per-Provider Pricing & Offerings:** Side-by-side input/output token pricing and cache read/write rates across `470` providers.
+- **Benchmarks & Rankings:** Intelligence, Coding, Agentic, SWE-Bench, Terminal-Bench, GPQA, and domain benchmark comparisons.
 - **Zero-Auth Edge JSON API:** Fast, CORS-enabled JSON endpoints with edge filtering and pagination.
 
 ---
@@ -126,4 +126,4 @@ Open [http://localhost:3000](http://localhost:3000) to preview locally. Pull req
 
 ## License
 
-MIT — built with open model data attributed to `models.dev`, `OpenRouter`, and `LiteLLM`.
+MIT — open-source AI model catalog and API.

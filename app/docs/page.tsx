@@ -133,11 +133,11 @@ const logo = client.getLabLogoUrl("openai");`}</pre>
         <p className="text-sm text-muted">
           Drop-in registry endpoints compatible with coding agents, gateways, and SDKs:
         </p>
-        <pre className="overflow-x-auto rounded-lg bg-sunken p-4 text-xs mono text-ink">{`# OpenCode (models.dev-compatible provider-keyed catalog)
+        <pre className="overflow-x-auto rounded-lg bg-sunken p-4 text-xs mono text-ink">{`# OpenCode (provider-keyed catalog)
 curl -o oneatlas-opencode.json https://oneatlas.dev/integrations/opencode.json
 OPENCODE_MODELS_PATH="./oneatlas-opencode.json" opencode
 
-# LiteLLM (drop-in model_prices_and_context_window.json)
+# LiteLLM (model_prices_and_context_window.json)
 curl -o model_prices.json https://oneatlas.dev/integrations/litellm.json
 
 # Vercel AI SDK / Cline model lookup via OneAtlas SDK
@@ -150,8 +150,7 @@ const { data } = await client.listModels({ provider: "openrouter", tools: true }
         <h2 className="text-lg font-semibold text-ink">Open-Source Verification &amp; Contributing</h2>
         <p className="text-sm text-muted">
           All catalog data is stored in <code className="mono text-ink">data/catalog.json</code> and{" "}
-          <code className="mono text-ink">data/offerings.json</code>, sourced from <code className="mono">models.dev</code>,{" "}
-          <code className="mono">OpenRouter</code>, and <code className="mono">LiteLLM</code>. Every pull request runs{" "}
+          <code className="mono text-ink">data/offerings.json</code>. Every pull request runs{" "}
           <code className="mono text-ink">npm run validate</code> to verify schema integrity, unique IDs, non-negative pricing, and logo assets.
         </p>
       </div>
