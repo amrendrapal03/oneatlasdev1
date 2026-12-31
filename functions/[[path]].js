@@ -25,8 +25,20 @@ export async function onRequest(context) {
         pathname += "/";
       }
       url.pathname = `${pathname}index.txt`;
-      return context.env.ASSETS.fetch(url);
+      const rscRes = await context.env.ASSETS.fetch(url);
+      if (rscRes.status !== 404) return rscRes;
     }
   }
-  return context.env.ASSETS.fetch(context.request);
+
+  const res = await context.env.ASSETS.fetch(context.request);
+  // Zero-404 fallback for all 5,828 /models/* routes not statically pre-rendered
+  if (res.status === 404 && url.pathname.startsWith("/models/")) {
+    const fallbackUrl = new URL("/model/index.html", url.origin);
+    const fbRes = await context.env.ASSETS.fetch(new Request(fallbackUrl, context.request));
+    return new Response(fbRes.body, {
+      status: 200,
+      headers: fbRes.headers,
+    });
+  }
+  return res;
 }

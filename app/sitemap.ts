@@ -20,6 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: url("/labs"), lastModified, priority: 0.8 },
     ...listLabs().map((lab) => ({ url: url(labHref(lab.id)), lastModified, priority: 0.7 })),
     { url: url("/providers"), lastModified, priority: 0.8 },
+    { url: url("/compare"), lastModified, priority: 0.8 },
     { url: url("/docs"), lastModified, priority: 0.8 },
     ...listProviders().map((provider) => ({ url: url(providerHref(provider.id)), lastModified, priority: 0.5 })),
     ...models.slice(0, 1800).map((model) => ({
