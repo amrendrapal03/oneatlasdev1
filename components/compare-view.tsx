@@ -130,7 +130,7 @@ export function CompareView() {
             </span>
           ))}
           {selectedIds.length < 4 && (
-            <div className="relative min-w-[260px] flex-1">
+            <div className="relative w-full min-w-0 sm:min-w-[240px] sm:flex-1">
               <input
                 type="text"
                 value={query}

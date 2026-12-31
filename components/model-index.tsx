@@ -298,6 +298,12 @@ export function ModelIndex({
   const [sort, setSort] = useState<{ key: string; dir: "asc" | "desc" }>({ key: "updated", dir: "desc" });
   const [mode, setMode] = useState<"table" | "cards">("table");
 
+  useEffect(() => {
+    if (window.innerWidth < 768) {
+      setMode("cards");
+    }
+  }, []);
+
   const router = useRouter();
   const top = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);

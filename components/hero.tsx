@@ -32,7 +32,7 @@ export function HeroInsights({
 
   return (
     <figure className={cn("tile insight", className)} data-tone={tone}>
-      <dl className="grid grid-cols-4 gap-3">
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map(([label, value]) => (
           <div key={label} className="flex min-w-0 flex-col-reverse">
             <dt className="mt-1 truncate text-[0.72rem] font-medium opacity-70">{label}</dt>
@@ -54,15 +54,16 @@ export function HeroInsights({
           <div className="bars" role="img" aria-label={`Model releases per month: ${releases.map((month) => `${month.label} ${month.count}`).join(", ")}`}>
             {releases.map((month) => (
               <span key={month.key} className="bar-col flex flex-col items-center justify-end" title={`${month.label}: ${month.count}`}>
-                <span className="mb-0.5 text-[0.54rem] leading-none mono opacity-70">{month.count || ""}</span>
+                <span className="mb-0.5 hidden text-[0.54rem] leading-none mono opacity-70 sm:block">{month.count || ""}</span>
                 <span className={cn("bar w-full", month === last && "bar-now", month.count === peak && "bar-peak")} style={{ height: `${Math.max(4, (month.count / peak) * 100)}%` }} />
               </span>
             ))}
           </div>
-          <div className="mt-1.5 grid grid-cols-12 gap-1 text-center text-[0.56rem] opacity-65" aria-hidden="true">
+          <div className="mt-1.5 grid grid-cols-12 gap-0.5 text-center text-[0.5rem] opacity-65 sm:gap-1 sm:text-[0.56rem]" aria-hidden="true">
             {releases.map((month) => (
               <span key={month.key} className="truncate">
-                {month.label.split(" ")[0]}
+                <span className="sm:hidden">{month.label[0]}</span>
+                <span className="hidden sm:inline">{month.label.split(" ")[0]}</span>
               </span>
             ))}
           </div>

@@ -64,7 +64,7 @@ export function ModelFallbackView() {
 
   return (
     <div className="wrap py-8 space-y-6">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`/logos/${model.lab}.svg`} alt="" className="h-10 w-10 rounded-lg border border-line bg-surface p-1" />
         <div>
