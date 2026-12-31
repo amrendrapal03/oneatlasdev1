@@ -1,0 +1,1 @@
+{"version":"1.0","generatedAt":"2026-12-27T20:47:28.664102Z","model_count":5828,"lab_count":377,"provider_count":470,"endpoints":{"api":"https://oneatlas.dev/api.json","models":"https://oneatlas.dev/models.json","providers":"https://oneatlas.dev/providers.json","logos":"https://oneatlas.dev/logos/{id}.svg","svg":"https://oneatlas.dev/oneatlas/svg/{id}.svg"}}

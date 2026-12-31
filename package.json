@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build --webpack",
+    "build": "node scripts/build-api.mjs && next build --webpack",
+    "build:api": "node scripts/build-api.mjs",
     "start": "next start",
     "lint": "eslint",
     "pipeline": "node scripts/build-pipeline.mjs",
