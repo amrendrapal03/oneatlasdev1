@@ -44,7 +44,7 @@ export default function BenchmarksPage() {
   });
 
   return (
-    <section className="flex h-[calc(100dvh-6rem)] min-h-[44rem] flex-col md:h-[calc(100dvh-3.5rem)]">
+    <section className="flex min-h-screen flex-col md:h-[calc(100dvh-3.5rem)] md:min-h-[44rem]">
       <div className="wrap flex min-h-0 flex-1 flex-col gap-4 pt-5 pb-4">
         <PageIntro
           title="Benchmarks"
@@ -52,7 +52,7 @@ export default function BenchmarksPage() {
           stats={[
             { value: String(models.filter((model) => model.intelligence !== null).length), label: "Indexed" },
             { value: String(models.filter((model) => model.arenaElo !== null).length), label: "In Design Arena" },
-            { value: String(INDEX_BENCHMARKS.length + arena.length), label: "Benchmarks" },
+            { value: String(INDEX_BENCHMARKS.length + DOMAIN_BENCHMARKS.length + arena.length), label: "Benchmarks" },
           ]}
         />
 
@@ -77,6 +77,15 @@ export default function BenchmarksPage() {
             </li>
           ))}
         </ul>
+
+        <nav aria-label="Domain and coding benchmarks" className="strip flex shrink-0 items-center gap-1.5 pb-0.5">
+          <span className="shrink-0 pr-1 text-[0.74rem] text-muted">Domain &amp; Coding</span>
+          {DOMAIN_BENCHMARKS.map((bench) => (
+            <Link key={bench.key} href={`/benchmarks/${bench.key}/`} className="pill shrink-0 hover:border-ink">
+              {bench.short}
+            </Link>
+          ))}
+        </nav>
 
         <nav aria-label="Design Arena categories" className="strip flex shrink-0 items-center gap-1.5 pb-0.5">
           <span className="shrink-0 pr-1 text-[0.74rem] text-muted">Design Arena</span>
