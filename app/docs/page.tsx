@@ -101,7 +101,17 @@ curl https://oneatlas.dev/oneatlas/svg/deepseek.svg`}</pre>
       </div>
 
       <div className="surface p-6 space-y-4">
-        <h2 className="text-lg font-semibold text-ink">TypeScript SDK (<code className="mono">oneatlas-models</code>)</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold text-ink">TypeScript SDK (<code className="mono">oneatlas-models</code>)</h2>
+          <a
+            href="https://www.npmjs.com/package/oneatlas-models"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs mono text-muted hover:text-ink underline"
+          >
+            npmjs.com/package/oneatlas-models
+          </a>
+        </div>
         <pre className="overflow-x-auto rounded-lg bg-sunken p-4 text-xs mono text-ink">{`npm install oneatlas-models`}</pre>
         <pre className="overflow-x-auto rounded-lg bg-sunken p-4 text-xs mono text-ink">{`import { createClient } from "oneatlas-models";
 

@@ -69,7 +69,7 @@ curl https://oneatlas.dev/logos/labs/openai.svg
 
 ## TypeScript SDK (`oneatlas-models`)
 
-A type-safe client is available in [`packages/sdk/`](./packages/sdk) for querying OneAtlas from TypeScript and Node.js applications:
+Install the published type-safe SDK from [npm](https://www.npmjs.com/package/oneatlas-models) (`packages/sdk/`):
 
 ```bash
 npm install oneatlas-models
