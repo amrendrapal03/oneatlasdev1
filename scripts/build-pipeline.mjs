@@ -472,6 +472,99 @@ async function syncOpenLlmLeaderboard(modelMap) {
   }
 }
 
+async function syncSweBenchVerified(modelMap) {
+  try {
+    const json = await fetchJson(
+      "https://raw.githubusercontent.com/SWE-bench/swe-bench.github.io/master/data/leaderboards.json"
+    );
+    const verified = (json.leaderboards || []).find((lb) => lb.name === "Verified");
+    if (!verified) return 0;
+
+    const bestByModel = new Map();
+    for (const r of verified.results || []) {
+      if (typeof r.resolved !== "number") continue;
+      const key = String(r.model_display || r.name || "").trim().toLowerCase();
+      if (!key) continue;
+      const prev = bestByModel.get(key) ?? -1;
+      if (r.resolved > prev) bestByModel.set(key, r.resolved);
+    }
+
+    let enriched = 0;
+    for (const m of modelMap.values()) {
+      if (m.id.includes(":")) continue;
+      const score = bestByModel.get(m.name.toLowerCase());
+      if (score == null) continue;
+      m.metadata ??= {
+        id: m.id,
+        name: m.name,
+        description: m.description,
+        created: m.releaseDate,
+        tokenizer: null,
+        instructType: null,
+        modality: null,
+        supportedParameters: [],
+        moderated: null,
+        maxCompletion: m.outputLimit,
+        contextLength: m.context,
+        huggingFace: null,
+        expiration: null,
+        pricing: { prompt: null, completion: null, cacheRead: null, cacheWrite: null, reasoning: null, image: null, audio: null, webSearch: null },
+        aa: null,
+        arena: [],
+        domains: {},
+      };
+      m.metadata.domains ??= {};
+      const rounded = Number(score.toFixed(2));
+      if (m.metadata.domains.swe_bench == null || rounded > m.metadata.domains.swe_bench) {
+        m.metadata.domains.swe_bench = rounded;
+        enriched++;
+      }
+    }
+    console.log(`✅ SWE-bench Verified: synced (${enriched} models updated)`);
+    return enriched;
+  } catch (err) {
+    console.warn(`⚠️  SWE-bench Verified failed: ${err instanceof Error ? err.message : String(err)}`);
+    return 0;
+  }
+}
+
+async function syncArtificialAnalysis(modelMap) {
+  if (!process.env.ARTIFICIAL_ANALYSIS_API_KEY) {
+    console.log("⏭️  Skipping Artificial Analysis (ARTIFICIAL_ANALYSIS_API_KEY not set)");
+    return 0;
+  }
+  try {
+    const json = await fetchJson("https://artificialanalysis.ai/api/v2/data/llms/models", {
+      "x-api-key": process.env.ARTIFICIAL_ANALYSIS_API_KEY,
+    });
+    const rows = Array.isArray(json) ? json : json.data || [];
+    const byName = new Map();
+    for (const r of rows) {
+      const name = String(r.name || "").trim().toLowerCase();
+      if (name) byName.set(name, r);
+    }
+    let updated = 0;
+    for (const m of modelMap.values()) {
+      const r = byName.get(m.name.toLowerCase());
+      if (!r?.evaluations) continue;
+      const intel = r.evaluations.artificial_analysis_intelligence_index ?? null;
+      const coding = r.evaluations.artificial_analysis_coding_index ?? null;
+      const agentic = r.evaluations.artificial_analysis_agentic_index ?? null;
+      if (intel != null || coding != null || agentic != null) {
+        if (intel != null) m.intelligence = intel;
+        if (coding != null) m.coding = coding;
+        if (agentic != null) m.agentic = agentic;
+        updated++;
+      }
+    }
+    console.log(`✅ Artificial Analysis: synced (${updated} models updated)`);
+    return updated;
+  } catch (err) {
+    console.warn(`⚠️  Artificial Analysis failed: ${err instanceof Error ? err.message : String(err)}`);
+    return 0;
+  }
+}
+
 async function runPipeline() {
   console.log(`\n🔄 Running OneAtlas first-party pipeline${isDryRun ? " (dry-run)" : ""}...\n`);
 
@@ -595,6 +688,8 @@ async function runPipeline() {
 
   updatedCount += await syncAnthropicOfficialPricing(modelMap, changes, today);
   updatedCount += await syncOpenLlmLeaderboard(modelMap);
+  updatedCount += await syncSweBenchVerified(modelMap);
+  updatedCount += await syncArtificialAnalysis(modelMap);
 
   catalog.models = [...modelMap.values()];
   catalog.generatedAt = new Date().toISOString();
