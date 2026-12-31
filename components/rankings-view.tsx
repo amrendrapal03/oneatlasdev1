@@ -35,7 +35,7 @@ export function RankingsView({ board }: { board: Board }) {
   const segments = [...named.map(([id, count]) => ({ id, name: labBrand(id).name, count })), ...(other ? [{ id: "other", name: "Other labs", count: other }] : [])];
 
   return (
-    <section className="flex h-[calc(100dvh-6rem)] min-h-[44rem] flex-col md:h-[calc(100dvh-3.5rem)]">
+    <section className="flex min-h-screen flex-col md:h-[calc(100dvh-3.5rem)] md:min-h-[44rem]">
       <div className="wrap flex min-h-0 flex-1 flex-col gap-4 pt-5 pb-4">
         <PageIntro
           title="Rankings"

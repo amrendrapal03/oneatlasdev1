@@ -69,7 +69,7 @@ export function RankBoard({
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3">
+    <div className="flex min-h-[26rem] flex-1 flex-col gap-3 md:min-h-0">
       <div className="flex flex-wrap items-center gap-2">
         <label className="field min-w-0 flex-1 basis-64 md:max-w-sm">
           <SearchIcon size={15} className="text-muted" />
