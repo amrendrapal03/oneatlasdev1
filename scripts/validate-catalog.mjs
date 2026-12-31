@@ -10,6 +10,7 @@ const ROOT = process.cwd();
 const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "catalog.json"), "utf8"));
 const offerings = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "offerings.json"), "utf8"));
 const logosDir = path.join(ROOT, "public", "logos");
+const logoFiles = new Set(fs.readdirSync(logosDir));
 
 const errors = [];
 const seenIds = new Set();
@@ -46,14 +47,14 @@ for (const m of catalog.models || []) {
     errors.push(`Model ${m.id} missing offerings entry`);
   }
 
-  if (!fs.existsSync(path.join(logosDir, `${m.lab}.svg`))) {
+  if (!logoFiles.has(`${m.lab}.svg`)) {
     errors.push(`Missing lab SVG logo: public/logos/${m.lab}.svg`);
   }
 }
 
 for (const p of catalog.providers || []) {
   if (!p.id) errors.push("Provider missing id");
-  if (!fs.existsSync(path.join(logosDir, `${p.id}.svg`))) {
+  if (!logoFiles.has(`${p.id}.svg`)) {
     errors.push(`Missing provider SVG logo: public/logos/${p.id}.svg`);
   }
 }
