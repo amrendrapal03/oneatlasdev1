@@ -12,9 +12,9 @@ export type Benchmark = {
   sourceUrl: string;
 };
 
-const AA_URL = "https://artificialanalysis.ai/";
-const ARENA_URL = "https://www.designarena.ai/";
-const MODELS_DEV_URL = "https://models.dev/";
+const AA_URL = "/benchmarks/";
+const ARENA_URL = "/benchmarks/";
+const MODELS_DEV_URL = "/benchmarks/";
 
 export const INDEX_BENCHMARKS: Benchmark[] = [
   {

@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BrandLogo } from "@/components/brand-logo";
 import { Meter, Section } from "@/components/detail";
-import { ExternalIcon } from "@/components/icons";
 import { Crumbs } from "@/components/page-intro";
 import { arenaBenchmarks, arenaEntry, DOMAIN_BENCHMARKS, INDEX_BENCHMARKS, scoreOf } from "@/lib/benchmarks";
 import { cn } from "@/lib/cn";
@@ -67,10 +66,6 @@ export default async function BenchmarkPage({ params }: { params: Promise<Params
         <div className="max-w-2xl">
           <h1 className="title">{bench.label}</h1>
           <p className="mt-2 text-[0.92rem] leading-relaxed text-ink-2">{bench.description}</p>
-          <a href={bench.sourceUrl} className="link mt-2 inline-flex items-center gap-1 text-[0.8rem] text-muted" rel="noopener">
-            Published by {bench.source}
-            <ExternalIcon size={12} />
-          </a>
         </div>
         <dl className="flex gap-6">
           {[
