@@ -125,6 +125,42 @@ const gpt5 = await client.getModel("openai/gpt-5");
 const logo = client.getLabLogoUrl("openai");`}</pre>
       </div>
 
+      <div className="surface p-6 space-y-4">
+        <h2 className="text-lg font-semibold text-ink">Sample JSON Response</h2>
+        <p className="text-sm text-muted">
+          Example response from <code className="mono text-ink">GET /v1/models/openai/gpt-5.json</code>:
+        </p>
+        <pre className="overflow-x-auto rounded-lg bg-sunken p-4 text-xs mono text-ink">{`{
+  "id": "openai/gpt-5",
+  "name": "GPT-5",
+  "lab": "openai",
+  "type": "chat",
+  "open_weights": false,
+  "reasoning": true,
+  "tool_call": true,
+  "limit": { "context": 400000, "input": 272000, "output": 128000 },
+  "cost": { "input": 1.25, "output": 10.0, "cacheRead": 0.125 },
+  "modalities": { "input": ["text", "image"], "output": ["text"] },
+  "providers": ["openai", "azure", "openrouter"]
+}`}</pre>
+      </div>
+
+      <div className="surface p-6 space-y-3">
+        <h2 className="text-lg font-semibold text-ink">Rate Limits, Caching &amp; License</h2>
+        <ul className="space-y-2 text-sm text-muted list-disc pl-5">
+          <li>
+            <strong className="text-ink">Rate Limits &amp; Auth:</strong> All <code className="mono text-ink">/v1/*</code>,{" "}
+            <code className="mono text-ink">/api.json</code>, and <code className="mono text-ink">/models.json</code> endpoints are public, require zero authentication, and are cached at the Cloudflare edge (<code className="mono text-ink">public, max-age=3600</code>). No API key or rate-limit quota applies to normal reads.
+          </li>
+          <li>
+            <strong className="text-ink">Update Frequency:</strong> Catalog pricing, limits, and new releases are refreshed continuously via automated validation pipelines and community pull requests.
+          </li>
+          <li>
+            <strong className="text-ink">Data License:</strong> All catalog JSON datasets, SVG icons, and SDK source code are open source under the <strong className="text-ink">MIT License</strong>.
+          </li>
+        </ul>
+      </div>
+
       <div className="surface p-6 space-y-3">
         <h2 className="text-lg font-semibold text-ink">Open-Source Verification &amp; Contributing</h2>
         <p className="text-sm text-muted">

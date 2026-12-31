@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
-type CompareModel = {
+export type CompareModel = {
   id: string;
   name: string;
   lab: string;
@@ -23,6 +23,14 @@ type CompareModel = {
   release_date: string | null;
 };
 
+function pickDefaults(list: CompareModel[]) {
+  const defaults = list
+    .filter((m) => m.benchmarks?.intelligence !== null)
+    .slice(0, 3)
+    .map((m) => m.id);
+  return defaults.length ? defaults : list.slice(0, 3).map((m) => m.id);
+}
+
 function fmtTokens(n: number | null | undefined) {
   if (!n) return "—";
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(n % 1_000_000 === 0 ? 0 : 2)}M`;
@@ -36,13 +44,16 @@ function fmtPrice(n: number | null | undefined) {
   return `$${n < 0.01 ? n.toFixed(4) : n.toFixed(2)}`;
 }
 
-export function CompareView() {
-  const [models, setModels] = useState<CompareModel[]>([]);
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+export function CompareView({ initialModels = [] }: { initialModels?: CompareModel[] }) {
+  const [models, setModels] = useState<CompareModel[]>(initialModels);
+  const [selectedIds, setSelectedIds] = useState<string[]>(() => pickDefaults(initialModels));
   const [query, setQuery] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(initialModels.length === 0);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const loadCatalog = () => {
+    setError(null);
+    if (models.length === 0) setLoading(true);
     const params = new URLSearchParams(window.location.search);
     const fromUrl = (params.get("m") || "")
       .split(",")
@@ -51,21 +62,28 @@ export function CompareView() {
       .slice(0, 4);
 
     fetch("/v1/models.json")
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
       .then((json) => {
         const list: CompareModel[] = json.data || [];
         setModels(list);
         if (fromUrl.length > 0) {
           setSelectedIds(fromUrl);
-        } else {
-          const defaults = list
-            .filter((m) => m.benchmarks?.intelligence !== null)
-            .slice(0, 3)
-            .map((m) => m.id);
-          setSelectedIds(defaults.length ? defaults : list.slice(0, 3).map((m) => m.id));
+        } else if (selectedIds.length === 0) {
+          setSelectedIds(pickDefaults(list));
         }
       })
+      .catch((err) => {
+        setError(err instanceof Error ? err.message : "Failed to load catalog");
+      })
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadCatalog();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -103,8 +121,23 @@ export function CompareView() {
     setSelectedIds(selectedIds.filter((x) => x !== id));
   };
 
-  if (loading) {
+  if (loading && models.length === 0) {
     return <div className="surface p-8 text-sm text-muted">Loading {`models.json`} for comparison…</div>;
+  }
+
+  if (error && models.length === 0) {
+    return (
+      <div className="surface p-8 space-y-3 text-sm">
+        <p className="text-red-400">Could not load model catalog ({error}).</p>
+        <button
+          type="button"
+          onClick={loadCatalog}
+          className="rounded-lg border border-line bg-sunken px-3 py-1.5 text-xs font-medium text-ink hover:border-line-strong"
+        >
+          Retry
+        </button>
+      </div>
+    );
   }
 
   return (
