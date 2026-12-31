@@ -1,0 +1,13 @@
+[
+  {
+    "id": "2026-12-31-catalog-baseline",
+    "date": "2026-12-31",
+    "type": "added",
+    "modelId": "openai/gpt-5",
+    "modelName": "GPT-5",
+    "lab": "openai",
+    "summary": "Official catalog baseline published: 5,358 models, 344 labs, and 455 providers with official/median pricing.",
+    "before": null,
+    "after": "5,358 models"
+  }
+]

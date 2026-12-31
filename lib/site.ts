@@ -5,6 +5,7 @@ export const NAV = [
   { href: "/labs/", label: "Labs", match: ["/labs"] },
   { href: "/providers/", label: "Providers", match: ["/providers"] },
   { href: "/compare/", label: "Compare", match: ["/compare"] },
+  { href: "/changelog/", label: "Changelog", match: ["/changelog"] },
   { href: "/docs/", label: "Docs", match: ["/docs"] },
 ] as const;
 

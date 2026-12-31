@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>OneAtlas Model Changelog</title>
+    <link>https://oneatlas.dev/changelog</link>
+    <description>New AI model releases, price changes, context updates, and deprecations tracked by OneAtlas.</description>
+    <language>en-us</language>
+    <lastBuildDate>Sun, 27 Dec 2026 20:47:28 GMT</lastBuildDate>
+    <atom:link href="https://oneatlas.dev/changelog.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>GPT-5 — Official catalog baseline published: 5,358 models, 344 labs, and 455 providers with official/median pricing.</title>
+      <link>https://oneatlas.dev/models/openai/gpt-5</link>
+      <guid isPermaLink="false">2026-12-31-catalog-baseline</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Official catalog baseline published: 5,358 models, 344 labs, and 455 providers with official/median pricing.</description>
+    </item>
+  </channel>
+</rss>

@@ -21,6 +21,7 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const CATALOG_PATH = path.join(ROOT, "data", "catalog.json");
+const CHANGELOG_PATH = path.join(ROOT, "data", "changelog.json");
 const isDryRun = process.argv.includes("--dry-run");
 
 // Load .env.local if present
@@ -309,6 +310,8 @@ async function runPipeline() {
   const catalog = JSON.parse(readFileSync(CATALOG_PATH, "utf8"));
   const modelMap = new Map(catalog.models.map((m) => [m.id, m]));
   const labSet = new Set(catalog.labs.map((l) => l.id));
+  const today = new Date().toISOString().slice(0, 10);
+  const changes = [];
 
   let fetchedTotal = 0;
   let addedCount = 0;
@@ -335,11 +338,37 @@ async function runPipeline() {
           modelMap.set(item.id, item);
           addedCount++;
           localAdded++;
+          changes.push({
+            id: `${today}-added-${item.id}`,
+            date: today,
+            type: "added",
+            modelId: item.id,
+            modelName: item.name,
+            lab: item.lab,
+            summary: `New model released via ${connector.name}`,
+            before: null,
+            after: item.context ? `${item.context.toLocaleString()} ctx` : "Added",
+          });
         } else {
           let changed = false;
           if (!existing.providers.includes(item.primaryProvider)) {
             existing.providers.push(item.primaryProvider);
             existing.offeringCount = Math.max(existing.offeringCount, existing.providers.length);
+            changed = true;
+          }
+          if (item.context && existing.context !== item.context && !existing.context) {
+            changes.push({
+              id: `${today}-ctx-${item.id}`,
+              date: today,
+              type: "context_change",
+              modelId: item.id,
+              modelName: existing.name,
+              lab: existing.lab,
+              summary: `Context window updated to ${item.context.toLocaleString()} tokens`,
+              before: existing.context ? `${existing.context.toLocaleString()}` : "—",
+              after: `${item.context.toLocaleString()}`,
+            });
+            existing.context = item.context;
             changed = true;
           }
           if (!existing.context && item.context) {
@@ -350,8 +379,23 @@ async function runPipeline() {
             existing.outputLimit = item.outputLimit;
             changed = true;
           }
+          if (item.status === "deprecated" && existing.status !== "deprecated") {
+            changes.push({
+              id: `${today}-dep-${item.id}`,
+              date: today,
+              type: "deprecated",
+              modelId: item.id,
+              modelName: existing.name,
+              lab: existing.lab,
+              summary: `Marked deprecated by ${connector.name}`,
+              before: existing.status || "active",
+              after: "deprecated",
+            });
+            existing.status = "deprecated";
+            changed = true;
+          }
           if (changed) {
-            existing.lastUpdated = new Date().toISOString().slice(0, 10);
+            existing.lastUpdated = today;
             updatedCount++;
             localUpdated++;
           }
@@ -379,6 +423,19 @@ async function runPipeline() {
   if (!isDryRun) {
     writeFileSync(CATALOG_PATH, JSON.stringify(catalog));
     console.log(`💾 Wrote updated catalog to data/catalog.json (${catalog.generatedAt}).`);
+
+    if (changes.length > 0) {
+      const existingLog = existsSync(CHANGELOG_PATH)
+        ? JSON.parse(readFileSync(CHANGELOG_PATH, "utf8"))
+        : [];
+      const seen = new Set(existingLog.map((e) => e.id));
+      const fresh = changes.filter((c) => !seen.has(c.id));
+      if (fresh.length > 0) {
+        const merged = [...fresh, ...existingLog].slice(0, 200);
+        writeFileSync(CHANGELOG_PATH, JSON.stringify(merged, null, 2) + "\n");
+        console.log(`📝 Logged ${fresh.length} change(s) to data/changelog.json.`);
+      }
+    }
   } else {
     console.log("🧪 Dry-run complete — no files modified.");
   }

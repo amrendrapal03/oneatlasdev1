@@ -137,6 +137,52 @@ for (const m of catalog.models) {
 }
 fs.writeFileSync(path.join(V1_DIR, "pricing.json"), JSON.stringify(pricingExport));
 
+const changelogPath = path.join(ROOT, "data", "changelog.json");
+const changelogEntries = fs.existsSync(changelogPath)
+  ? JSON.parse(fs.readFileSync(changelogPath, "utf8"))
+  : [];
+
+fs.writeFileSync(
+  path.join(V1_DIR, "changelog.json"),
+  JSON.stringify({ version: "1.0", generatedAt, total: changelogEntries.length, data: changelogEntries }, null, 2)
+);
+
+const escapeXml = (s) =>
+  String(s ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&apos;");
+
+const rssItems = changelogEntries
+  .slice(0, 50)
+  .map(
+    (entry) => `    <item>
+      <title>${escapeXml(`${entry.modelName} — ${entry.summary}`)}</title>
+      <link>${SITE_URL}/models/${escapeXml(entry.modelId)}</link>
+      <guid isPermaLink="false">${escapeXml(entry.id)}</guid>
+      <pubDate>${new Date(`${entry.date}T00:00:00Z`).toUTCString()}</pubDate>
+      <description>${escapeXml(entry.summary)}</description>
+    </item>`
+  )
+  .join("\n");
+
+const rssXml = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>OneAtlas Model Changelog</title>
+    <link>${SITE_URL}/changelog</link>
+    <description>New AI model releases, price changes, context updates, and deprecations tracked by OneAtlas.</description>
+    <language>en-us</language>
+    <lastBuildDate>${new Date(generatedAt).toUTCString()}</lastBuildDate>
+    <atom:link href="${SITE_URL}/changelog.xml" rel="self" type="application/rss+xml" />
+${rssItems}
+  </channel>
+</rss>
+`;
+fs.writeFileSync(path.join(ROOT, "public", "changelog.xml"), rssXml);
+
 fs.writeFileSync(
   path.join(V1_DIR, "manifest.json"),
   JSON.stringify({
@@ -151,6 +197,8 @@ fs.writeFileSync(
       providers: `${SITE_URL}/v1/providers.json`,
       directory: `${SITE_URL}/v1/directory.json`,
       pricing: `${SITE_URL}/v1/pricing.json`,
+      changelog: `${SITE_URL}/v1/changelog.json`,
+      rss: `${SITE_URL}/changelog.xml`,
       svg: `${SITE_URL}/oneatlas/svg/{id}.svg`,
     },
   })

@@ -58,6 +58,14 @@ export default function DocsPage() {
                 <td className="py-2.5 pr-4 mono text-ink">GET /v1/pricing.json</td>
                 <td className="py-2.5 text-muted">Flat per-token pricing &amp; capability lookup table</td>
               </tr>
+              <tr>
+                <td className="py-2.5 pr-4 mono text-ink">GET /v1/changelog.json</td>
+                <td className="py-2.5 text-muted">Recent model releases, price updates, context changes, and deprecations</td>
+              </tr>
+              <tr>
+                <td className="py-2.5 pr-4 mono text-ink">GET /changelog.xml</td>
+                <td className="py-2.5 text-muted">RSS 2.0 feed of catalog updates</td>
+              </tr>
             </tbody>
           </table>
         </div>
