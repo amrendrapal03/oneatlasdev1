@@ -23,6 +23,10 @@ export function RankingsView({ board }: { board: Board }) {
   const field = fieldOn(metric);
   const picks = quality ? leadersOn(field, metric, Boolean(job.elo)) : leadersAmong(tested.map((row) => row.model.id));
 
+  const testedFirst = !isQuality(board);
+  const lazyAll = testedFirst && rows.length > 300;
+  const initialRows = lazyAll ? rows.filter((row) => row.tests > 0) : rows;
+
   return (
     <LeaderboardShell
       section="rankings"
@@ -35,7 +39,19 @@ export function RankingsView({ board }: { board: Board }) {
     >
       <LeaderStage picks={picks} field={field} job={job} title={`${job.test} against cost`} />
       <Evidence ranked={tested} show={show} spread={quality} />
-      <RankBoard key={board.key} rows={rows} labs={labBrands()} metric={board.metric} best={quality ? ranked[0]?.value : undefined} elo={board.format === "elo"} ascending={board.ascending} hash={quality ? "#benchmarks" : undefined} testedFirst={!isQuality(board)} />
+      <RankBoard
+        key={board.key}
+        rows={initialRows}
+        totalCount={rows.length}
+        allRowsUrl={lazyAll ? `/rankings-data/${board.key}.json` : undefined}
+        labs={labBrands()}
+        metric={board.metric}
+        best={quality ? ranked[0]?.value : undefined}
+        elo={board.format === "elo"}
+        ascending={board.ascending}
+        hash={quality ? "#benchmarks" : undefined}
+        testedFirst={testedFirst}
+      />
     </LeaderboardShell>
   );
 }

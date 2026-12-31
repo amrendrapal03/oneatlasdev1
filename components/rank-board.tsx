@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
 import { Score } from "@/components/score";
@@ -57,7 +57,9 @@ const flag = (value: boolean | null) => (value === null ? null : value ? 1 : 0);
 const byRank = (a: RankRow, b: RankRow) => a.rank - b.rank;
 
 export function RankBoard({
-  rows: every,
+  rows: initialEvery,
+  totalCount,
+  allRowsUrl,
   labs,
   metric,
   best,
@@ -68,6 +70,10 @@ export function RankBoard({
   testedFirst = false,
 }: {
   rows: RankRow[];
+  /** Total rows on the board when `rows` only includes tested rows initially. */
+  totalCount?: number;
+  /** Optional static JSON endpoint to lazy-load all rows when switching to All. */
+  allRowsUrl?: string;
   labs: Record<string, Brand>;
   metric: string;
   /** Best known score, when the metric is one. */
@@ -80,7 +86,30 @@ export function RankBoard({
   /** Open on models with a published score, and offer the rest. */
   testedFirst?: boolean;
 }) {
+  const [every, setEvery] = useState<RankRow[]>(initialEvery);
+  const [loadingAll, setLoadingAll] = useState(false);
+  const loadedAll = useRef(!allRowsUrl);
   const [all, setAll] = useState(!testedFirst);
+
+  useEffect(() => {
+    if (!all || !allRowsUrl || loadedAll.current) return;
+    let cancelled = false;
+    setLoadingAll(true);
+    fetch(allRowsUrl)
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
+      .then((data: RankRow[]) => {
+        if (cancelled) return;
+        loadedAll.current = true;
+        setEvery(data);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoadingAll(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [all, allRowsUrl]);
   // Places are counted within the list on screen, so the first row is always number one.
   const rows = useMemo(() => {
     if (all) return every;
@@ -181,7 +210,8 @@ export function RankBoard({
             {every.filter((row) => row.tests > 0).length.toLocaleString("en-US")} tested
           </button>
           <button type="button" className="tab" aria-pressed={all} onClick={() => setAll(true)}>
-            All {every.length.toLocaleString("en-US")}
+            All {(totalCount ?? every.length).toLocaleString("en-US")}
+            {loadingAll ? "…" : ""}
           </button>
         </div>
       ) : null}
