@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { ProvidersTable } from "@/components/directory-tables";
+import Link from "next/link";
+import { BrandLogo } from "@/components/brand-logo";
 import { PageIntro } from "@/components/page-intro";
-import { listModels, listProviders } from "@/lib/data";
-import { cheapestSellers, factsFor } from "@/lib/facts";
+import { listProviders } from "@/lib/data";
+import { providerHref } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "AI model providers",
@@ -12,42 +13,33 @@ export const metadata: Metadata = {
 
 export default function ProvidersPage() {
   const providers = listProviders();
-  const listings = listModels().reduce((sum, model) => sum + model.offeringCount, 0);
-
-  const tested = new Map<string, number>();
-  const cheapest = new Map<string, number>();
-  for (const model of listModels()) {
-    if (factsFor(model).tests === 0) continue;
-    for (const id of model.providers) tested.set(id, (tested.get(id) ?? 0) + 1);
-    for (const id of cheapestSellers(model)) cheapest.set(id, (cheapest.get(id) ?? 0) + 1);
-  }
+  const listings = providers.reduce((sum, provider) => sum + provider.modelCount, 0);
 
   return (
-    <div className="wrap">
+    <div className="wrap py-6 md:py-8">
       <PageIntro
         title="Providers"
-        description="Where to buy: the APIs, clouds, and gateways that serve models, how many tested ones each carries, and how often it has the lowest price."
+        description="The APIs, clouds, and gateways that serve models. Open one to see every model it carries and what it charges."
         stats={[
-          { value: providers.length.toLocaleString("en-US"), label: "Providers" },
+          { value: String(providers.length), label: "Providers" },
           { value: listings.toLocaleString("en-US"), label: "Listings" },
         ]}
       />
-      <div>
-        <ProvidersTable
-          rows={providers.map((provider) => ({
-            id: provider.id,
-            name: provider.name,
-            logo: provider.logo,
-            models: provider.modelCount,
-            labs: provider.labCount,
-            doc: provider.doc,
-            npm: provider.npm,
-            api: provider.api,
-            tested: tested.get(provider.id) ?? 0,
-            cheapest: cheapest.get(provider.id) ?? 0,
-          }))}
-        />
-      </div>
+      <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {providers.map((provider) => (
+          <li key={provider.id}>
+            <Link href={providerHref(provider.id)} className="surface flex h-full items-center gap-3 px-4 py-3.5 transition-colors hover:border-ink">
+              <BrandLogo brand={provider} size="lg" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[0.9rem] font-semibold tracking-[-0.01em]">{provider.name}</span>
+                <span className="block truncate text-[0.74rem] text-muted">
+                  {provider.modelCount} models · {provider.labCount} labs
+                </span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

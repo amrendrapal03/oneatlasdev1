@@ -1,24 +1,24 @@
 "use client";
 
 import { useState } from "react";
-import { Icon } from "@/components/icons";
+import { CheckIcon } from "@/components/icons";
 
-export function CopyButton({ value, label = "Copy" }: { value: string | (() => string); label?: string }) {
+export function CopyButton({ value, label = "Copy" }: { value: string; label?: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <button
       type="button"
       onClick={() => {
-        navigator.clipboard?.writeText(typeof value === "string" ? value : value()).then(() => {
+        navigator.clipboard?.writeText(value).then(() => {
           setCopied(true);
           window.setTimeout(() => setCopied(false), 1400);
         });
       }}
-      className="inline-flex h-7 shrink-0 items-center gap-1.5 px-1 text-[0.8125rem] font-medium text-primary hover:underline"
-      aria-label={copied ? "Copied" : typeof value === "string" ? `${label}: ${value}` : label}
+      className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md border border-line bg-surface px-2 text-[0.7rem] font-medium text-muted hover:text-ink"
+      aria-label={`${label} ${value}`}
     >
-      <Icon name={copied ? "check" : "copy"} size={14} />
-      <span aria-live="polite">{copied ? "Copied" : label}</span>
+      {copied ? <CheckIcon size={12} /> : null}
+      {copied ? "Copied" : label}
     </button>
   );
 }

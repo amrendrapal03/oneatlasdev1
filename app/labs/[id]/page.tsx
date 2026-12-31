@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ModelExplorer } from "@/components/model-explorer";
-import { PageIntro } from "@/components/page-intro";
-import { getLab, labBrands, listLabs, listModels, providerBrands, snapshotDay } from "@/lib/data";
-import { toRow } from "@/lib/rows";
+import { BrandLogo } from "@/components/brand-logo";
+import { HeroInsights, toneFor } from "@/components/hero";
+import { ModelIndex } from "@/components/model-index";
+import { Crumbs } from "@/components/page-intro";
+import { getLab, labBrands, listLabs, listModels, providerBrands, snapshotDay, toRow } from "@/lib/data";
 import { labHref } from "@/lib/format";
-import { capabilityShares, catalogBest, releasesByMonth } from "@/lib/insights";
+import { capabilityShares, releasesByMonth, type MonthCount, type Share } from "@/lib/insights";
+import type { Lab } from "@/lib/types";
 
 type Params = { id: string };
 
@@ -29,43 +31,52 @@ export default async function LabPage({ params }: { params: Promise<Params> }) {
   const lab = getLab((await params).id);
   if (!lab) notFound();
   const models = listModels().filter((model) => model.lab === lab.id);
-  const n = (value: number) => value.toLocaleString("en-US");
-  const months = releasesByMonth(models, snapshotDay());
-  const peak = Math.max(1, ...months.map((month) => month.count));
-  const released = months.reduce((sum, month) => sum + month.count, 0);
-  const verbs: Record<string, string> = { "Tool calling": "can call tools", Reasoning: "can reason", "Vision input": "read images" };
-  const shares = capabilityShares(models).filter((share) => verbs[share.label]).map((share) => ({ ...share, verb: verbs[share.label] }));
   const families = new Set(models.map((model) => model.family).filter(Boolean)).size;
+  const stats = [
+    ["Models", lab.modelCount],
+    ["Open weights", lab.openCount],
+    ["Families", families],
+    ["Providers", lab.providerCount],
+  ] as const;
 
   return (
-    <>
-      <div className="wrap">
-        <PageIntro
-          crumbs={[{ href: "/labs/", label: "Labs" }, { label: lab.name }]}
-          title={lab.name}
-          description={
-            <>
-              {n(lab.modelCount)} {lab.modelCount === 1 ? "model" : "models"} in {n(families)} {families === 1 ? "family" : "families"}, {lab.openCount ? `${n(lab.openCount)} with open weights` : "none with open weights"}, sold by {n(lab.providerCount)} {lab.providerCount === 1 ? "provider" : "providers"}.{" "}
-              {shares.map((share, index) => `${index ? (index === shares.length - 1 ? " and " : ", ") : ""}${Math.round((share.count / Math.max(1, share.total)) * 100)}% ${share.verb}`).join("")}.
-            </>
-          }
-          aside={
-            released ? (
-              <figure>
-                <div className="flex h-12 w-56 items-end gap-1" role="img" aria-label={`Releases each month: ${months.map((month) => `${month.label} ${month.count}`).join(", ")}`}>
-                  {months.map((month) => (
-                    <span key={month.key} title={`${month.label}: ${month.count}`} className="flex-1 bg-[var(--band-pick)]" style={{ height: month.count ? `${Math.max(6, (month.count / peak) * 100)}%` : "2px" }} />
-                  ))}
-                </div>
-                <figcaption className="mt-1.5 text-[0.8125rem] text-[var(--band-soft)]">
-                  {n(released)} {released === 1 ? "release" : "releases"} in 12 months
-                </figcaption>
-              </figure>
-            ) : null
-          }
-        />
+    <ModelIndex
+      rows={models.map(toRow)}
+      labs={labBrands()}
+      providers={providerBrands()}
+      lockedLab={lab.id}
+      asOf={snapshotDay()}
+      heading={<LabHeading lab={lab} stats={stats} releases={releasesByMonth(models, snapshotDay())} shares={capabilityShares(models)} />}
+    />
+  );
+}
+
+function LabHeading({
+  lab,
+  stats,
+  releases,
+  shares,
+}: {
+  lab: Lab;
+  stats: readonly (readonly [string, number])[];
+  releases: MonthCount[];
+  shares: Share[];
+}) {
+  return (
+    <div>
+      <Crumbs items={[{ href: "/labs/", label: "Labs" }, { label: lab.name }]} />
+      <div className="mt-5 grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_32rem] xl:grid-cols-[minmax(0,1fr)_36rem]">
+        <div className="flex items-center gap-5">
+          <span className="hero-logo">
+            <BrandLogo brand={lab} size="xl" />
+          </span>
+          <div>
+            <h1 className="hero-title">{lab.name}</h1>
+            <p className="mt-2 text-[1.02rem] text-ink-2">{`Every ${lab.name} model, with specs, prices, and where to run it.`}</p>
+          </div>
+        </div>
+        <HeroInsights tone={toneFor(lab.id)} stats={stats} releases={releases} shares={shares} />
       </div>
-      <ModelExplorer rows={models.map(toRow)} labs={labBrands()} providers={providerBrands()} lockedLab={lab.id} asOf={snapshotDay()} defaultScope="all" best={catalogBest()} />
-    </>
+    </div>
   );
 }

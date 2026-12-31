@@ -1,6 +1,6 @@
 import type { Model } from "@/lib/types";
 
-export type BenchmarkSource = "Artificial Analysis" | "Design Arena" | "model makers and public leaderboards";
+export type BenchmarkSource = "Artificial Analysis" | "Design Arena" | "OneAtlas";
 
 export type Benchmark = {
   key: string;
@@ -28,17 +28,26 @@ export const INDEX_BENCHMARKS: Benchmark[] = [
   },
   {
     key: "coding",
-    label: "Coding Agent Index",
+    label: "Coding Index",
     short: "Coding",
     source: "Artificial Analysis",
     unit: "index",
-    description: "How well a model writes and fixes code when it works as an agent.",
+    description: "Code generation and software engineering evaluations, combined.",
+    sourceUrl: AA_URL,
+  },
+  {
+    key: "agentic",
+    label: "Agentic Index",
+    short: "Agentic",
+    source: "Artificial Analysis",
+    unit: "index",
+    description: "Multi-step tool use and agent tasks, combined.",
     sourceUrl: AA_URL,
   },
   {
     key: "arena",
     label: "Design Arena",
-    short: "Design Arena",
+    short: "Arena",
     source: "Design Arena",
     unit: "elo",
     description: "Average Elo across every Design Arena category the model has entered.",
@@ -49,47 +58,38 @@ export const INDEX_BENCHMARKS: Benchmark[] = [
 export const DOMAIN_BENCHMARKS: Benchmark[] = [
   {
     key: "terminal_bench",
-    label: "Terminal-Bench 4.1",
+    label: "Terminal-Bench",
     short: "Terminal",
-    source: "model makers and public leaderboards",
+    source: "OneAtlas",
     unit: "index",
-    description: "Multi-step jobs done alone in a computer terminal, version 4.1 only (%).",
+    description: "End-to-end command-line & terminal agentic task completion score (%).",
     sourceUrl: MODELS_DEV_URL,
   },
   {
     key: "gpqa_diamond",
     label: "GPQA Diamond",
     short: "GPQA",
-    source: "model makers and public leaderboards",
+    source: "OneAtlas",
     unit: "index",
     description: "Graduate-level science reasoning accuracy (%).",
     sourceUrl: MODELS_DEV_URL,
   },
   {
     key: "swe_bench",
-    label: "SWE-Bench Pro",
-    short: "SWE-Pro",
-    source: "model makers and public leaderboards",
+    label: "SWE-Bench",
+    short: "SWE-Bench",
+    source: "OneAtlas",
     unit: "index",
-    description: "Real software issues fixed, public set, first version only (%).",
-    sourceUrl: MODELS_DEV_URL,
-  },
-  {
-    key: "deep_swe",
-    label: "DeepSWE 1.1",
-    short: "DeepSWE",
-    source: "model makers and public leaderboards",
-    unit: "index",
-    description: "Longer software engineering jobs, version 1.1 only (%).",
+    description: "Real-world GitHub issue resolution rate (SWE-Bench Pro / Verified, %).",
     sourceUrl: MODELS_DEV_URL,
   },
   {
     key: "hle",
     label: "Humanity's Last Exam",
     short: "HLE",
-    source: "model makers and public leaderboards",
+    source: "OneAtlas",
     unit: "index",
-    description: "Expert questions across many subjects, answered without tools (%).",
+    description: "Frontier multi-discipline academic reasoning score (%).",
     sourceUrl: MODELS_DEV_URL,
   },
   {
@@ -98,7 +98,7 @@ export const DOMAIN_BENCHMARKS: Benchmark[] = [
     short: "Engineering",
     source: "Artificial Analysis",
     unit: "index",
-    description: "Artificial Analysis index of engineering and technical problem solving.",
+    description: "Artificial Analysis engineering & technical problem-solving index.",
     sourceUrl: AA_URL,
   },
   {
@@ -129,24 +129,6 @@ export const DOMAIN_BENCHMARKS: Benchmark[] = [
     sourceUrl: AA_URL,
   },
   {
-    key: "strategy",
-    label: "Strategy and Operations Index",
-    short: "Strategy",
-    source: "Artificial Analysis",
-    unit: "index",
-    description: "Artificial Analysis index of planning, analysis, and day-to-day business work.",
-    sourceUrl: AA_URL,
-  },
-  {
-    key: "economics",
-    label: "Economics Index",
-    short: "Economics",
-    source: "Artificial Analysis",
-    unit: "index",
-    description: "Artificial Analysis index of economic reasoning and analysis.",
-    sourceUrl: AA_URL,
-  },
-  {
     key: "multilingual",
     label: "Multilingual Index",
     short: "Multilingual",
@@ -168,8 +150,6 @@ export const DOMAIN_BENCHMARKS: Benchmark[] = [
 
 const ARENA_LABEL: Record<string, string> = {
   website: "Website",
-  pdf: "PDF",
-  codetovideo: "Code to video",
   uicomponent: "UI component",
   codecategories: "Code",
   gamedev: "Game dev",
@@ -227,6 +207,7 @@ export function arenaBenchmarks(models: readonly Model[]): (Benchmark & { catego
 export function scoreOf(model: Model, key: string): number | null {
   if (key === "intelligence") return model.intelligence;
   if (key === "coding") return model.coding;
+  if (key === "agentic") return model.agentic;
   if (key === "arena") return model.arenaElo;
   if (model.metadata?.domains && key in model.metadata.domains) {
     return model.metadata.domains[key] ?? null;
@@ -238,6 +219,3 @@ export function scoreOf(model: Model, key: string): number | null {
 export function arenaEntry(model: Model, key: string) {
   return model.metadata?.arena.find((item) => arenaKey(item.category) === key) ?? null;
 }
-
-/** How many published tests the site tracks: the main scores and the ones in specific fields. */
-export const TESTS = INDEX_BENCHMARKS.length + DOMAIN_BENCHMARKS.length;

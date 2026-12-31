@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { RankingsView } from "@/components/rankings-view";
 import { BOARDS, getBoard } from "@/lib/rankings";
 
@@ -17,12 +17,13 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   return {
     title: `${board.title}: AI model rankings`,
     description: board.description,
-    alternates: { canonical: `/rankings/${board.key}` },
+    alternates: { canonical: board.key === "reach" ? "/rankings" : `/rankings/${board.key}` },
   };
 }
 
 export default async function BoardPage({ params }: { params: Promise<Params> }) {
   const key = (await params).board;
+  if (key === "reach") permanentRedirect("/rankings");
   const board = getBoard(key);
   if (!board) notFound();
   return <RankingsView board={board} />;

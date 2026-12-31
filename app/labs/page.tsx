@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { LabsTable, type LabRow } from "@/components/directory-tables";
+import Link from "next/link";
+import { BrandLogo } from "@/components/brand-logo";
 import { PageIntro } from "@/components/page-intro";
-import { factsFor } from "@/lib/facts";
-import { blendedPrice } from "@/lib/format";
-import type { Model } from "@/lib/types";
 import { getModel, listLabs, listModels } from "@/lib/data";
+import { formatDate, labHref } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "AI labs",
@@ -15,45 +14,44 @@ export const metadata: Metadata = {
 export default function LabsPage() {
   const labs = listLabs();
   const models = listModels();
-  const top = new Map<string, Model>();
-  const cheapest = new Map<string, number>();
-  for (const model of models) {
-    if (model.intelligence !== null && model.intelligence > (top.get(model.lab)?.intelligence ?? -1)) top.set(model.lab, model);
-    const blended = blendedPrice(model.cost.input, model.cost.output);
-    if (blended && factsFor(model).tests > 0) cheapest.set(model.lab, Math.min(cheapest.get(model.lab) ?? Infinity, blended));
-  }
-
-  const rows: LabRow[] = labs.map((lab) => {
-    const best = top.get(lab.id);
-    const latest = lab.latest ? getModel(lab.latest) : null;
-    return {
-      id: lab.id,
-      name: lab.name,
-      logo: lab.logo,
-      models: lab.modelCount,
-      open: lab.openCount,
-      providers: lab.providerCount,
-      topScore: top.get(lab.id)?.intelligence ?? null,
-      topModel: best ? { id: best.id, name: best.name } : null,
-      cheapest: cheapest.get(lab.id) ?? null,
-      latest: latest ? { id: latest.id, name: latest.name, date: latest.releaseDate } : null,
-    };
-  });
 
   return (
-    <div className="wrap">
+    <div className="wrap py-6 md:py-8">
       <PageIntro
         title="Labs"
-        description="Who makes the models: the best and cheapest each lab offers, how much is open, and what it shipped last."
+        description="The companies and research groups behind every model in the catalog."
         stats={[
-          { value: labs.length.toLocaleString("en-US"), label: "Labs" },
+          { value: String(labs.length), label: "Labs" },
           { value: models.length.toLocaleString("en-US"), label: "Models" },
-          { value: models.filter((model) => model.openWeights).length.toLocaleString("en-US"), label: "Open weights" },
+          { value: String(models.filter((model) => model.openWeights).length), label: "Open weights" },
         ]}
       />
-      <div>
-        <LabsTable rows={rows} />
-      </div>
+      <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {labs.map((lab) => {
+          const latest = lab.latest ? getModel(lab.latest) : null;
+          return (
+            <li key={lab.id}>
+              <Link href={labHref(lab.id)} className="surface flex h-full flex-col gap-3 px-4 py-4 transition-colors hover:border-ink">
+                <span className="flex items-center gap-3">
+                  <BrandLogo brand={lab} size="lg" />
+                  <span className="min-w-0">
+                    <span className="block truncate text-[0.95rem] font-semibold tracking-[-0.015em]">{lab.name}</span>
+                    <span className="block text-[0.74rem] text-muted">
+                      {lab.modelCount} models{lab.openCount ? ` · ${lab.openCount} open` : ""}
+                    </span>
+                  </span>
+                </span>
+                {latest ? (
+                  <span className="mt-auto flex items-baseline justify-between gap-3 border-t border-hairline pt-3 text-[0.76rem]">
+                    <span className="min-w-0 truncate text-ink-2">Latest: {latest.name}</span>
+                    <span className="shrink-0 text-faint">{formatDate(latest.releaseDate)}</span>
+                  </span>
+                ) : null}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

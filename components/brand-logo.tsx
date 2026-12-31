@@ -2,11 +2,11 @@ import { cn } from "@/lib/cn";
 import type { Brand } from "@/lib/types";
 
 const SIZES = {
-  xs: "size-5 text-[0.5625rem]",
-  sm: "size-6 text-[0.625rem]",
-  md: "size-7 text-[0.6875rem]",
-  lg: "size-12 text-[1rem]",
-  xl: "size-16 text-[1.25rem]",
+  xs: "h-5 w-5 rounded-[5px] text-[0.55rem]",
+  sm: "h-6 w-6 rounded-md text-[0.6rem]",
+  md: "h-7 w-7 rounded-lg text-[0.65rem]",
+  lg: "h-10 w-10 rounded-[10px] text-[0.85rem]",
+  xl: "h-14 w-14 rounded-2xl text-[1.1rem]",
 } as const;
 
 function initials(name: string) {
@@ -35,7 +35,7 @@ export function BrandLogo({
   return (
     <span className={cn("brand", SIZES[size], className)} title={brand.name}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/logos/${brand.id}.svg`} alt="" width={24} height={24} loading="lazy" decoding="async" />
+      <img src={`/logos/${brand.id}.svg`} alt="" loading="lazy" decoding="async" />
     </span>
   );
 }
@@ -56,7 +56,7 @@ export function BrandStack({
           <BrandLogo key={brand.id} brand={brand} size={size} />
         ))}
       </span>
-      {extra > 0 ? <span className="num text-[0.75rem] text-muted">+{extra}</span> : null}
+      {extra > 0 ? <span className="mono text-[0.72rem] text-muted">+{extra}</span> : null}
     </span>
   );
 }

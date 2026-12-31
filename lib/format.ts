@@ -47,7 +47,7 @@ export function formatMonth(iso: string | null) {
 
 export function formatScore(value: number | null, digits = 1) {
   if (value === null) return "—";
-  return value.toFixed(digits);
+  return Number.isInteger(value) ? String(value) : value.toFixed(digits);
 }
 
 export function yesNo(value: boolean | null) {
@@ -62,17 +62,6 @@ export const MODALITY_LABEL: Record<string, string> = {
   video: "Video",
   pdf: "PDF",
   file: "File",
-  embedding: "Embedding",
-  transcription: "Transcription",
-  reranking: "Reranking",
-  speech: "Speech",
-  search: "Search",
-  realtime: "Realtime",
-  ocr: "OCR",
-  decision: "Decision",
-  decisions: "Decisions",
-  guardrail: "Guardrail",
-  vector_store: "Vector store",
 };
 
 export function formatModalities(list: readonly string[]) {
@@ -90,13 +79,6 @@ export const TYPE_LABEL: Record<string, string> = {
   embedding: "Embedding",
   reranking: "Reranking",
   realtime: "Realtime",
-  decision: "Decision",
-  search: "Search",
-  ocr: "OCR",
-  audio: "Audio",
-  extraction: "Extraction",
-  guardrail: "Guardrail",
-  vector_store: "Vector store",
 };
 
 export function typeLabel(type: string) {
@@ -119,30 +101,4 @@ export function labHref(id: string) {
 
 export function providerHref(id: string) {
   return `/providers/${id}/`;
-}
-
-/** Whole-dollar bills, shortened once they pass ten thousand. */
-export function formatBill(value: number | null) {
-  if (value === null) return "—";
-  if (value === 0) return "Free";
-  if (value < 1) return `$${value.toFixed(2)}`;
-  if (value < 10_000) return `$${Math.round(value).toLocaleString("en-US")}`;
-  if (value < 1_000_000) return `$${Number((value / 1_000).toFixed(value < 100_000 ? 1 : 0))}K`;
-  return `$${Number((value / 1_000_000).toFixed(2))}M`;
-}
-
-/** Monthly bill for a volume in tokens, at 3 parts input to 1 part output. */
-export function monthlyBill(input: number | null, output: number | null, tokens: number) {
-  const blended = blendedPrice(input, output);
-  return blended === null ? null : (blended * tokens) / 1_000_000;
-}
-
-/** Tidies names that arrive as identifiers: "Aws_Polly" reads as "AWS Polly". */
-export function niceName(name: string) {
-  return name
-    .replaceAll("_", " ")
-    .replace(/\bAi\b/g, "AI")
-    .replace(/(\d)Ai\b/g, "$1AI")
-    .replace(/\bAws\b/g, "AWS")
-    .replace(/\bApi\b/g, "API");
 }
