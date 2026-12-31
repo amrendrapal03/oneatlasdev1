@@ -262,6 +262,11 @@ const TOGGLES = [
   { key: "long", label: "1M+ context", test: (row: ModelRow) => (row.context ?? 0) >= 1_000_000 },
   { key: "free", label: "Free", test: (row: ModelRow) => row.cost.input === 0 && row.cost.output === 0 },
   { key: "active", label: "Hide deprecated", test: (row: ModelRow) => row.status !== "deprecated" },
+  {
+    key: "notable",
+    label: "Notable models",
+    test: (row: ModelRow) => !/(abliterated|uncensored|obliterat)/i.test(`${row.name} ${row.id} ${row.lab}`),
+  },
 ] as const;
 
 type ToggleKey = (typeof TOGGLES)[number]["key"];
@@ -289,7 +294,7 @@ export function ModelIndex({
   const [lab, setLab] = useState(lockedLab ?? "all");
   const [provider, setProvider] = useState("all");
   const [type, setType] = useState("all");
-  const [toggles, setToggles] = useState<Set<ToggleKey>>(new Set());
+  const [toggles, setToggles] = useState<Set<ToggleKey>>(new Set(["notable"]));
   const [sort, setSort] = useState<{ key: string; dir: "asc" | "desc" }>({ key: "updated", dir: "desc" });
   const [mode, setMode] = useState<"table" | "cards">("table");
 
