@@ -3,6 +3,7 @@ import path from "node:path";
 import type { Metadata } from "next";
 import { ChangelogView, type ChangelogEntry } from "@/components/changelog-view";
 import { PageIntro } from "@/components/page-intro";
+import { labBrands } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Model Changelog",
@@ -21,28 +22,26 @@ export default function ChangelogPage() {
   const entries = readChangelog();
 
   return (
-    <section className="wrap py-8 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <PageIntro
-          title="Model Changelog"
-          description="Automated daily feed of official model releases, pricing updates, context changes, and deprecations."
-        />
-        <div className="flex items-center gap-2 shrink-0 text-xs mono">
-          <a
-            href="/v1/changelog.json"
-            className="rounded-lg border border-line bg-surface px-3 py-1.5 text-muted hover:text-ink"
-          >
-            JSON Feed
-          </a>
-          <a
-            href="/changelog.xml"
-            className="rounded-lg border border-line bg-surface px-3 py-1.5 text-muted hover:text-ink"
-          >
-            RSS Feed
-          </a>
-        </div>
+    <div className="wrap">
+      <PageIntro
+        title="Changelog"
+        description={
+          <>
+            New models, price changes, context changes, and retirements, checked every day. Follow it as{" "}
+            <a href="/changelog.xml" className="link">
+              RSS
+            </a>{" "}
+            or{" "}
+            <a href="/v1/changelog.json" className="link">
+              JSON
+            </a>
+            .
+          </>
+        }
+      />
+      <div>
+        <ChangelogView entries={entries} labs={labBrands()} />
       </div>
-      <ChangelogView entries={entries} />
-    </section>
+    </div>
   );
 }

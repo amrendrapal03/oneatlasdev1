@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BrandLogo } from "@/components/brand-logo";
-import { SearchIcon } from "@/components/icons";
+import { Icon } from "@/components/icons";
 import { cn } from "@/lib/cn";
 
 type Entry = { kind: "Model" | "Lab" | "Provider"; href: string; title: string; sub: string; logo: { id: string; name: string; logo: boolean } };
@@ -36,13 +36,19 @@ export function CommandPalette() {
         event.preventDefault();
         setOpen((value) => !value);
       }
+      if (event.key === "Escape") setOpen(false);
       if (event.key === "/" && !open && !(event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement)) {
         event.preventDefault();
         setOpen(true);
       }
     };
+    const onAsk = () => setOpen(true);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("oneatlas:search", onAsk);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("oneatlas:search", onAsk);
+    };
   }, [open]);
 
   useEffect(() => {
@@ -77,7 +83,7 @@ export function CommandPalette() {
         title: name,
         sub: `${count} models`,
         logo: { id, name, logo },
-        s: score(name),
+        s: needle ? score(name) : count,
       }))
       .filter((entry) => entry.s > 0);
     const providers: (Entry & { s: number })[] = index.providers
@@ -87,7 +93,7 @@ export function CommandPalette() {
         title: name,
         sub: `${count} models`,
         logo: { id, name, logo },
-        s: score(name),
+        s: needle ? score(name) : count,
       }))
       .filter((entry) => entry.s > 0);
     const models: (Entry & { s: number })[] = index.models
@@ -97,18 +103,21 @@ export function CommandPalette() {
           kind: "Model" as const,
           href: `/models/${id}/`,
           title: name,
-          sub: `${brand.name} · ${id}`,
+          sub: `${brand.name}, ${id}`,
           logo: brand,
           s: Math.max(score(name), score(id) - 1, score(brand.name) - 2),
         };
       })
       .filter((entry) => entry.s > 0);
     const byScore = (a: { s: number }, b: { s: number }) => b.s - a.s;
-    return [
-      ...models.sort(byScore).slice(0, needle ? 12 : 8),
-      ...labs.sort(byScore).slice(0, needle ? 4 : 3),
-      ...providers.sort(byScore).slice(0, needle ? 4 : 3),
+    const groups = [
+      models.sort(byScore).slice(0, needle ? 12 : 8),
+      labs.sort(byScore).slice(0, needle ? 4 : 3),
+      providers.sort(byScore).slice(0, needle ? 4 : 3),
     ];
+    // Typing a lab or provider name in full puts it first.
+    if (needle) groups.sort((a, b) => (b[0]?.s ?? 0) - (a[0]?.s ?? 0));
+    return groups.flat();
   }, [index, query]);
 
   useEffect(() => {
@@ -127,31 +136,25 @@ export function CommandPalette() {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="field w-[min(18rem,52vw)] cursor-pointer text-left text-[0.82rem] text-muted hover:border-[#d6d3d1]"
-      >
-        <SearchIcon size={15} />
-        <span className="min-w-0 flex-1 truncate">Search models, labs, providers</span>
-        <span className="kbd hidden sm:inline-flex">⌘K</span>
+      <button type="button" onClick={() => setOpen(true)} aria-label="Search" className={"icon-btn band-icon lg:hidden"}>
+        <Icon name="search" size={19} />
+      </button>
+      <button type="button" onClick={() => setOpen(true)} className={"band-search max-lg:hidden"}>
+        <Icon name="search" size={15} />
+        <span className="min-w-0 flex-1 truncate">Search</span>
+        <span className="kbd max-xl:hidden">⌘K</span>
       </button>
 
       {open ? (
         <div
-          className="fixed inset-0 z-[100] flex items-start justify-center bg-ink/20 px-4 pt-[12vh] backdrop-blur-[2px]"
+          className="fixed inset-0 z-[100] flex items-start justify-center bg-[#100d33]/50 md:px-4 md:pt-[10vh]"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setOpen(false);
           }}
         >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Search"
-            className="w-full max-w-xl overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_30px_80px_-20px_rgba(12,10,9,0.35)]"
-          >
-            <div className="flex items-center gap-3 border-b border-line px-4">
-              <SearchIcon size={17} className="text-muted" />
+          <div role="dialog" aria-modal="true" aria-label="Search" className="pop text-ink flex w-full max-w-2xl flex-col overflow-hidden max-md:h-full max-md:rounded-none md:max-h-[min(76vh,38rem)]">
+            <div className="flex shrink-0 items-center gap-3 border-b border-hairline px-5">
+              <Icon name="search" size={19} className="text-link" />
               <input
                 ref={input}
                 value={query}
@@ -160,7 +163,6 @@ export function CommandPalette() {
                   setActive(0);
                 }}
                 onKeyDown={(event) => {
-                  if (event.key === "Escape") setOpen(false);
                   if (event.key === "ArrowDown") {
                     event.preventDefault();
                     setActive((value) => Math.min(results.length - 1, value + 1));
@@ -171,42 +173,54 @@ export function CommandPalette() {
                   }
                   if (event.key === "Enter") go(results[active]);
                 }}
-                placeholder="Search 1,000+ models, labs, and providers"
-                aria-label="Search"
-                className="h-14 min-w-0 flex-1 bg-transparent text-[0.95rem] outline-none placeholder:text-faint"
+                role="combobox"
+                aria-expanded="true"
+                aria-controls="search-results"
+                aria-activedescendant={results[active] ? `search-${active}` : undefined}
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="Search models, labs, and providers"
+                aria-label="Search models, labs, and providers"
+                className="h-15 min-w-0 flex-1 bg-transparent text-[1.0625rem] outline-none placeholder:text-muted"
               />
-              <span className="kbd">Esc</span>
+              <button type="button" onClick={() => setOpen(false)} aria-label="Close search" className="icon-btn -mr-2">
+                <Icon name="close" />
+              </button>
             </div>
-            <ul ref={list} className="max-h-[min(60vh,28rem)] overflow-y-auto p-2" role="listbox">
+            <ul ref={list} id="search-results" className="min-h-0 flex-1 overflow-y-auto p-2" role="listbox" aria-label="Results">
               {!index ? (
-                <li className="px-3 py-6 text-center text-[0.84rem] text-muted">Loading the catalog…</li>
+                <li className="px-3 py-10 text-center text-muted">Loading the catalog…</li>
               ) : results.length === 0 ? (
-                <li className="px-3 py-6 text-center text-[0.84rem] text-muted">No matches.</li>
+                <li className="px-3 py-10 text-center text-muted">Nothing matches “{query.trim()}”. Try a model, lab, or provider name.</li>
               ) : (
-                results.map((entry, position) => (
-                  <li key={`${entry.kind}-${entry.href}`} role="option" aria-selected={position === active}>
-                    <button
-                      type="button"
-                      data-index={position}
-                      onMouseEnter={() => {
-                        setActive(position);
-                        router.prefetch(entry.href);
-                      }}
-                      onClick={() => go(entry)}
-                      className={cn(
-                        "flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left",
-                        position === active ? "bg-sunken" : "",
-                      )}
-                    >
-                      <BrandLogo brand={entry.logo} size="md" />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[0.88rem] font-medium">{entry.title}</span>
-                        <span className="block truncate text-[0.74rem] text-muted">{entry.sub}</span>
-                      </span>
-                      <span className="text-[0.7rem] text-faint">{entry.kind}</span>
-                    </button>
-                  </li>
-                ))
+                results.map((entry, position) => {
+                  const heading = entry.kind !== results[position - 1]?.kind ? `${entry.kind}s` : null;
+                  return (
+                    <li key={`${entry.kind}-${entry.href}`} role="presentation">
+                      {heading ? <p className="px-3 pt-3 pb-1.5 text-[0.8125rem] font-medium text-muted">{heading}</p> : null}
+                      <button
+                        type="button"
+                        id={`search-${position}`}
+                        role="option"
+                        aria-selected={position === active}
+                        tabIndex={-1}
+                        data-index={position}
+                        onMouseMove={() => {
+                          if (active !== position) setActive(position);
+                        }}
+                        onClick={() => go(entry)}
+                        className={cn("flex w-full items-center gap-3 rounded-sm px-3 py-2 text-left", position === active && "bg-container")}
+                      >
+                        <BrandLogo brand={entry.logo} size="md" />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-medium text-ink">{entry.title}</span>
+                          <span className="block truncate text-[0.8125rem] text-muted">{entry.sub}</span>
+                        </span>
+                        {position === active ? <span className="kbd max-md:hidden">Enter</span> : null}
+                      </button>
+                    </li>
+                  );
+                })
               )}
             </ul>
           </div>

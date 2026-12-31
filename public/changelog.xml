@@ -5,14 +5,357 @@
     <link>https://oneatlas.dev/changelog</link>
     <description>New AI model releases, price changes, context updates, and deprecations tracked by OneAtlas.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 27 Dec 2026 20:47:28 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 17:21:38 GMT</lastBuildDate>
     <atom:link href="https://oneatlas.dev/changelog.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>GPT-5 — Official catalog baseline published: 5,358 models, 344 labs, and 455 providers with official/median pricing.</title>
-      <link>https://oneatlas.dev/models/openai/gpt-5</link>
-      <guid isPermaLink="false">2026-12-31-catalog-baseline</guid>
+      <title>NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF</link>
+      <guid isPermaLink="false">2026-12-31-added-nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF</guid>
       <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Official catalog baseline published: 5,358 models, 344 labs, and 455 providers with official/median pricing.</description>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>Nemotron-Labs-Cascade-3-30B-A3B — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/nvidia/Nemotron-Labs-Cascade-3-30B-A3B</link>
+      <guid isPermaLink="false">2026-12-31-added-nvidia/Nemotron-Labs-Cascade-3-30B-A3B</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16 — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16</link>
+      <guid isPermaLink="false">2026-12-31-added-nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>Ternary-Bonsai-2.5-27B-GGUF — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/prism-ml/Ternary-Bonsai-2.5-27B-GGUF</link>
+      <guid isPermaLink="false">2026-12-31-added-prism-ml/Ternary-Bonsai-2.5-27B-GGUF</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>NVIDIA-Nemotron-Labs-Dory2.0-4B-NVFP4 — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-NVFP4</link>
+      <guid isPermaLink="false">2026-12-31-added-nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-NVFP4</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>MiniCPM5-15B-A2.5B — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/openbmb/MiniCPM5-15B-A2.5B</link>
+      <guid isPermaLink="false">2026-12-31-added-openbmb/MiniCPM5-15B-A2.5B</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>DeepSeek-V4.1-Flash-1214-DSpine2-b8 — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/tencent/DeepSeek-V4.1-Flash-1214-DSpine2-b8</link>
+      <guid isPermaLink="false">2026-12-31-added-tencent/DeepSeek-V4.1-Flash-1214-DSpine2-b8</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>GLM-5.4-Uncensored — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/OpenUncensored/GLM-5.4-Uncensored</link>
+      <guid isPermaLink="false">2026-12-31-added-OpenUncensored/GLM-5.4-Uncensored</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>MiniCPM5-15B-A2.5B-GGUF — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/openbmb/MiniCPM5-15B-A2.5B-GGUF</link>
+      <guid isPermaLink="false">2026-12-31-added-openbmb/MiniCPM5-15B-A2.5B-GGUF</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>Qwen4-35B-A3B-DSpine2-b8 — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/tencent/Qwen4-35B-A3B-DSpine2-b8</link>
+      <guid isPermaLink="false">2026-12-31-added-tencent/Qwen4-35B-A3B-DSpine2-b8</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>GLM-5.4-OBLITERATED — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/OBLITERATUS/GLM-5.4-OBLITERATED</link>
+      <guid isPermaLink="false">2026-12-31-added-OBLITERATUS/GLM-5.4-OBLITERATED</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>Qwen4-35B-A3B-NVFP4 — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/nvidia/Qwen4-35B-A3B-NVFP4</link>
+      <guid isPermaLink="false">2026-12-31-added-nvidia/Qwen4-35B-A3B-NVFP4</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>Qwen4-35B-A3B-abliterated-GGUF — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/orcarouter/Qwen4-35B-A3B-abliterated-GGUF</link>
+      <guid isPermaLink="false">2026-12-31-added-orcarouter/Qwen4-35B-A3B-abliterated-GGUF</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>Qwen4-35B-A3B-Dflash2 — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/RadixArk/Qwen4-35B-A3B-Dflash2</link>
+      <guid isPermaLink="false">2026-12-31-added-RadixArk/Qwen4-35B-A3B-Dflash2</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>Kimi-K3.1-Pro-OBLITERATED — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/OBLITERATUS/Kimi-K3.1-Pro-OBLITERATED</link>
+      <guid isPermaLink="false">2026-12-31-added-OBLITERATUS/Kimi-K3.1-Pro-OBLITERATED</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>DeepSeek-V4.1-Flash-1214-OBLITERATED — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/OBLITERATUS/DeepSeek-V4.1-Flash-1214-OBLITERATED</link>
+      <guid isPermaLink="false">2026-12-31-added-OBLITERATUS/DeepSeek-V4.1-Flash-1214-OBLITERATED</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>MiniCPM5-2B — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/openbmb/MiniCPM5-2B</link>
+      <guid isPermaLink="false">2026-12-31-added-openbmb/MiniCPM5-2B</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>NVIDIA-Nemotron-3.5-Bolt-E4B-4GB — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB</link>
+      <guid isPermaLink="false">2026-12-31-added-nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>DeepSeek-V4.1-Flash-1214-abliterated-GGUF — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/orcarouter/DeepSeek-V4.1-Flash-1214-abliterated-GGUF</link>
+      <guid isPermaLink="false">2026-12-31-added-orcarouter/DeepSeek-V4.1-Flash-1214-abliterated-GGUF</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>GLM-5.4-Uncensored-Abliterated-GGUF — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/aimlapi/GLM-5.4-Uncensored-Abliterated-GGUF</link>
+      <guid isPermaLink="false">2026-12-31-added-aimlapi/GLM-5.4-Uncensored-Abliterated-GGUF</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>MiniCPM-o-5_5-VL-only-DSpark — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/openbmb/MiniCPM-o-5_5-VL-only-DSpark</link>
+      <guid isPermaLink="false">2026-12-31-added-openbmb/MiniCPM-o-5_5-VL-only-DSpark</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>Qwen3.8-27B-OBLITERATED — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/OBLITERATUS/Qwen3.8-27B-OBLITERATED</link>
+      <guid isPermaLink="false">2026-12-31-added-OBLITERATUS/Qwen3.8-27B-OBLITERATED</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16</link>
+      <guid isPermaLink="false">2026-12-31-added-nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>NVIDIA-Nemotron-3.5-Bolt-E2B-2GB — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-2GB</link>
+      <guid isPermaLink="false">2026-12-31-added-nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-2GB</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>NVIDIA-Nemotron-Labs-Dory2.0-4B-NVFP4-GGUF — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-NVFP4-GGUF</link>
+      <guid isPermaLink="false">2026-12-31-added-nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-NVFP4-GGUF</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>Hy4.1-flash-abliterated-GGUF — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/orcarouter/Hy4.1-flash-abliterated-GGUF</link>
+      <guid isPermaLink="false">2026-12-31-added-orcarouter/Hy4.1-flash-abliterated-GGUF</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>NVIDIA-Nemotron-3-Ultra-550B-A55B-NVFP4 — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-NVFP4</link>
+      <guid isPermaLink="false">2026-12-31-added-nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-NVFP4</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4 — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4</link>
+      <guid isPermaLink="false">2026-12-31-added-nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>gemma-3-270m — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/google/gemma-3-270m</link>
+      <guid isPermaLink="false">2026-12-31-added-google/gemma-3-270m</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>functiongemma-270m-it — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/google/functiongemma-270m-it</link>
+      <guid isPermaLink="false">2026-12-31-added-google/functiongemma-270m-it</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16 — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16</link>
+      <guid isPermaLink="false">2026-12-31-added-nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>Gemma-4-26B-A4B-StyleTune-V2 — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/Gryphe/Gemma-4-26B-A4B-StyleTune-V2</link>
+      <guid isPermaLink="false">2026-12-31-added-Gryphe/Gemma-4-26B-A4B-StyleTune-V2</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>GLM-5.4-abliterated-GGUF — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/orcarouter/GLM-5.4-abliterated-GGUF</link>
+      <guid isPermaLink="false">2026-12-31-added-orcarouter/GLM-5.4-abliterated-GGUF</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>gemma-3-1b-it — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/google/gemma-3-1b-it</link>
+      <guid isPermaLink="false">2026-12-31-added-google/gemma-3-1b-it</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>cellgemma-e4b — New model released via Hugging Face Hub (All Open-Weights Labs)</title>
+      <link>https://oneatlas.dev/models/google/cellgemma-e4b</link>
+      <guid isPermaLink="false">2026-12-31-added-google/cellgemma-e4b</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New model released via Hugging Face Hub (All Open-Weights Labs)</description>
+    </item>
+    <item>
+      <title>Claude Fable 5 — Official Anthropic pricing updated</title>
+      <link>https://oneatlas.dev/models/anthropic/claude-fable-5</link>
+      <guid isPermaLink="false">2026-12-31-price-anthropic/claude-fable-5</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Official Anthropic pricing updated</description>
+    </item>
+    <item>
+      <title>Claude Opus 4.5 — Official Anthropic pricing updated</title>
+      <link>https://oneatlas.dev/models/anthropic/claude-opus-4-5-20251101</link>
+      <guid isPermaLink="false">2026-12-31-price-anthropic/claude-opus-4-5-20251101</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Official Anthropic pricing updated</description>
+    </item>
+    <item>
+      <title>Claude Sonnet 5 — Official Anthropic pricing updated</title>
+      <link>https://oneatlas.dev/models/anthropic/claude-sonnet-5</link>
+      <guid isPermaLink="false">2026-12-31-price-anthropic/claude-sonnet-5</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Official Anthropic pricing updated</description>
+    </item>
+    <item>
+      <title>Claude Haiku 4.5 — Official Anthropic pricing updated</title>
+      <link>https://oneatlas.dev/models/anthropic/claude-haiku-4-5-20251001</link>
+      <guid isPermaLink="false">2026-12-31-price-anthropic/claude-haiku-4-5-20251001</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Official Anthropic pricing updated</description>
+    </item>
+    <item>
+      <title>DeepSeek V4.1 Flash 1017 — Official DeepSeek pricing updated</title>
+      <link>https://oneatlas.dev/models/deepseek/deepseek-v4.1-flash-1017</link>
+      <guid isPermaLink="false">2026-12-31-price-deepseek/deepseek-v4.1-flash-1017</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Official DeepSeek pricing updated</description>
+    </item>
+    <item>
+      <title>DeepSeek V4.1 Flash — Official DeepSeek pricing updated</title>
+      <link>https://oneatlas.dev/models/deepseek/deepseek-v4.1-flash</link>
+      <guid isPermaLink="false">2026-12-31-price-deepseek/deepseek-v4.1-flash</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Official DeepSeek pricing updated</description>
+    </item>
+    <item>
+      <title>DeepSeek V4 Pro — Official DeepSeek pricing updated</title>
+      <link>https://oneatlas.dev/models/deepseek/deepseek-v4-pro</link>
+      <guid isPermaLink="false">2026-12-31-price-deepseek/deepseek-v4-pro</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Official DeepSeek pricing updated</description>
+    </item>
+    <item>
+      <title>DeepSeek V4.1 Flash 1017 Ultrafast — Official DeepSeek pricing updated</title>
+      <link>https://oneatlas.dev/models/deepseek/deepseek-v4.1-flash-1017-ultrafast</link>
+      <guid isPermaLink="false">2026-12-31-price-deepseek/deepseek-v4.1-flash-1017-ultrafast</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Official DeepSeek pricing updated</description>
+    </item>
+    <item>
+      <title>DeepSeek V4.1 Flash 1017 Uncensored — Official DeepSeek pricing updated</title>
+      <link>https://oneatlas.dev/models/deepseek/deepseek-v4.1-flash-1017-uncensored</link>
+      <guid isPermaLink="false">2026-12-31-price-deepseek/deepseek-v4.1-flash-1017-uncensored</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Official DeepSeek pricing updated</description>
+    </item>
+    <item>
+      <title>DeepSeek V4.1 Flash 1017 Abliterated — Official DeepSeek pricing updated</title>
+      <link>https://oneatlas.dev/models/deepseek/deepseek-v4.1-flash-1017-abliterated</link>
+      <guid isPermaLink="false">2026-12-31-price-deepseek/deepseek-v4.1-flash-1017-abliterated</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Official DeepSeek pricing updated</description>
+    </item>
+    <item>
+      <title>DeepSeek V4 Pro 0423 — Official DeepSeek pricing updated</title>
+      <link>https://oneatlas.dev/models/deepseek/deepseek-v4-pro-0423</link>
+      <guid isPermaLink="false">2026-12-31-price-deepseek/deepseek-v4-pro-0423</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Official DeepSeek pricing updated</description>
+    </item>
+    <item>
+      <title>DeepSeek V4.1 Flash 1214 Uncensored — Official DeepSeek pricing updated</title>
+      <link>https://oneatlas.dev/models/deepseek/deepseek-v4.1-flash-1214-uncensored</link>
+      <guid isPermaLink="false">2026-12-31-price-deepseek/deepseek-v4.1-flash-1214-uncensored</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Official DeepSeek pricing updated</description>
+    </item>
+    <item>
+      <title>DeepSeek V4.1 Flash 0910 Uncensored — Official DeepSeek pricing updated</title>
+      <link>https://oneatlas.dev/models/deepseek/deepseek-v4.1-flash-0910-uncensored</link>
+      <guid isPermaLink="false">2026-12-31-price-deepseek/deepseek-v4.1-flash-0910-uncensored</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Official DeepSeek pricing updated</description>
+    </item>
+    <item>
+      <title>DeepSeek V4.1 Flash Uncensored — Official DeepSeek pricing updated</title>
+      <link>https://oneatlas.dev/models/deepseek/deepseek-v4.1-flash-uncensored</link>
+      <guid isPermaLink="false">2026-12-31-price-deepseek/deepseek-v4.1-flash-uncensored</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Official DeepSeek pricing updated</description>
+    </item>
+    <item>
+      <title>DeepSeek V4 Pro (April preview) — Official DeepSeek pricing updated</title>
+      <link>https://oneatlas.dev/models/deepseek/deepseek-v4-pro-20260423</link>
+      <guid isPermaLink="false">2026-12-31-price-deepseek/deepseek-v4-pro-20260423</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Official DeepSeek pricing updated</description>
     </item>
   </channel>
 </rss>

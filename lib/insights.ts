@@ -1,3 +1,4 @@
+import { listModels } from "@/lib/data";
 import type { Model } from "@/lib/types";
 
 export type MonthCount = { key: string; label: string; count: number };
@@ -33,4 +34,10 @@ export function capabilityShares(models: Model[]): Share[] {
     { label: "Vision input", count: count((model) => model.input.includes("image")), total },
     { label: "Open weights", count: count((model) => model.openWeights === true), total },
   ];
+}
+
+/** Best score in the catalog for each main test, so a tint means the same thing on every page. */
+export function catalogBest() {
+  const top = (pick: (model: Model) => number | null) => Math.max(1, ...listModels().map((model) => pick(model) ?? 0));
+  return { intelligence: top((model) => model.intelligence), coding: top((model) => model.coding), arena: top((model) => model.arenaElo) };
 }

@@ -44,6 +44,9 @@ export type ModelMetadata = {
   aa: { intelligence: number | null; coding: number | null; agentic: number | null } | null;
   arena: ArenaEntry[];
   domains?: Record<string, number | null>;
+  /** Which version of a public test a score comes from, and who published it. */
+  evidence?: Record<string, { test: string; source: string | null; date: string | null }>;
+  license?: string;
 };
 
 export type Model = {
@@ -143,7 +146,13 @@ export type Catalog = {
 };
 
 /** A brand as the client sees it: enough to draw a logo tile. */
-export type Brand = { id: string; name: string; logo: boolean };
+export type Brand = {
+  id: string;
+  name: string;
+  logo: boolean;
+  /** Named in a listing but missing from the provider list, so it has no page to link to. */
+  unlisted?: boolean;
+};
 
 /** The slice of a model the directory table needs. */
 export type ModelRow = Omit<
@@ -152,4 +161,31 @@ export type ModelRow = Omit<
 > & {
   providers: string[];
   providerCount: number;
+  /** Has at least one published score. */
+  tested: boolean;
+  facts: Facts;
+};
+
+/** One provider's price for a model, in USD per 1M tokens. */
+export type Listing = { provider: string; input: number; output: number; blended: number };
+
+/** Worked out from the catalog and its listings. Unknown values are left out. */
+export type Facts = {
+  /** Published results, out of the tests the site tracks. */
+  tests: number;
+  domains?: Record<string, number>;
+  /** Cheapest and dearest standard listings, when at least two exist. */
+  low?: Listing;
+  high?: Listing;
+  /** Providers that publish a price. */
+  priced?: number;
+  /** Cheapest delayed (batch) price. */
+  batch?: Listing;
+  effort?: string[];
+  retires?: string;
+  moderated?: boolean;
+  tokenizer?: string;
+  huggingFace?: string;
+  license?: string;
+  webSearch?: number;
 };
