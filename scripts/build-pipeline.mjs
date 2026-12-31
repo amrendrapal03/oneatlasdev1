@@ -51,7 +51,7 @@ async function fetchJson(url, headers = {}) {
   return res.json();
 }
 
-function makeDefaultModel({ id, name, lab, primaryProvider, openWeights = false, releaseDate = null, description = null, context = null, outputLimit = null, huggingFace = null }) {
+function makeDefaultModel({ id, name, lab, primaryProvider, openWeights = false, releaseDate = null, description = null, context = null, outputLimit = null, huggingFace = null, costInput = null, costOutput = null }) {
   return {
     id,
     name,
@@ -74,8 +74,8 @@ function makeDefaultModel({ id, name, lab, primaryProvider, openWeights = false,
     inputLimit: null,
     outputLimit,
     cost: {
-      input: null,
-      output: null,
+      input: costInput,
+      output: costOutput,
       reasoning: null,
       cacheRead: null,
       cacheWrite: null,
@@ -277,6 +277,8 @@ const CONNECTORS = [
           primaryProvider: "together",
           openWeights: true,
           context: m.context_length || null,
+          costInput: typeof m.pricing?.input === "number" ? m.pricing.input : null,
+          costOutput: typeof m.pricing?.output === "number" ? m.pricing.output : null,
         })
       );
     },
@@ -303,6 +305,38 @@ const CONNECTORS = [
     },
   },
 ];
+
+function inheritFromClosestSibling(item, existingModels) {
+  let best = null;
+  let bestScore = 0;
+  const target = item.id.toLowerCase();
+  for (const candidate of existingModels) {
+    if (candidate.lab !== item.lab) continue;
+    const candId = candidate.id.toLowerCase();
+    let prefix = 0;
+    while (prefix < target.length && prefix < candId.length && target[prefix] === candId[prefix]) {
+      prefix++;
+    }
+    if (prefix > bestScore) {
+      bestScore = prefix;
+      best = candidate;
+    }
+  }
+  if (!best || bestScore < 6) return item;
+  return {
+    ...item,
+    family: item.family ?? best.family,
+    attachment: best.attachment ?? item.attachment,
+    reasoning: best.reasoning ?? item.reasoning,
+    reasoningOptions: best.reasoningOptions?.length ? best.reasoningOptions : item.reasoningOptions,
+    toolCall: best.toolCall ?? item.toolCall,
+    structuredOutput: best.structuredOutput ?? item.structuredOutput,
+    input: best.input?.length ? best.input : item.input,
+    output: best.output?.length ? best.output : item.output,
+    context: item.context ?? best.context,
+    outputLimit: item.outputLimit ?? best.outputLimit,
+  };
+}
 
 async function runPipeline() {
   console.log(`\n🔄 Running OneAtlas first-party pipeline${isDryRun ? " (dry-run)" : ""}...\n`);
@@ -335,25 +369,42 @@ async function runPipeline() {
         }
         const existing = modelMap.get(item.id);
         if (!existing) {
-          modelMap.set(item.id, item);
+          const enriched = inheritFromClosestSibling(item, catalog.models);
+          modelMap.set(item.id, enriched);
           addedCount++;
           localAdded++;
           changes.push({
-            id: `${today}-added-${item.id}`,
+            id: `${today}-added-${enriched.id}`,
             date: today,
             type: "added",
-            modelId: item.id,
-            modelName: item.name,
-            lab: item.lab,
+            modelId: enriched.id,
+            modelName: enriched.name,
+            lab: enriched.lab,
             summary: `New model released via ${connector.name}`,
             before: null,
-            after: item.context ? `${item.context.toLocaleString()} ctx` : "Added",
+            after: enriched.context ? `${enriched.context.toLocaleString()} ctx` : "Added",
           });
         } else {
           let changed = false;
           if (!existing.providers.includes(item.primaryProvider)) {
             existing.providers.push(item.primaryProvider);
             existing.offeringCount = Math.max(existing.offeringCount, existing.providers.length);
+            changed = true;
+          }
+          if (item.cost?.input != null && existing.cost?.input != null && item.cost.input !== existing.cost.input) {
+            changes.push({
+              id: `${today}-price-${item.id}`,
+              date: today,
+              type: "price_change",
+              modelId: item.id,
+              modelName: existing.name,
+              lab: existing.lab,
+              summary: `Official input price updated`,
+              before: `$${existing.cost.input}/1M`,
+              after: `$${item.cost.input}/1M`,
+            });
+            existing.cost.input = item.cost.input;
+            if (item.cost.output != null) existing.cost.output = item.cost.output;
             changed = true;
           }
           if (item.context && existing.context !== item.context && !existing.context) {
