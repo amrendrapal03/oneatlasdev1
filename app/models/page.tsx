@@ -12,12 +12,13 @@ export const metadata: Metadata = {
 
 export default function ModelsPage() {
   const models = listModels();
+  const testedRows = models.map(toRow).filter((row) => row.tested);
   return (
     <>
       <div className="wrap">
         <PageIntro title="Models" description="Pick a view for your question: how good, how much, what it can do, or how safe a bet. The address keeps your filters." />
       </div>
-      <ModelExplorer rows={models.map(toRow)} labs={labBrands()} providers={providerBrands()} asOf={snapshotDay()} />
+      <ModelExplorer rows={testedRows} totalCount={models.length} allRowsUrl="/models-all.json" labs={labBrands()} providers={providerBrands()} asOf={snapshotDay()} />
     </>
   );
 }

@@ -248,7 +248,9 @@ const SORT_CHOICES: { label: string; sort: Sort }[] = [
 ];
 
 export function ModelExplorer({
-  rows,
+  rows: initialRows,
+  totalCount,
+  allRowsUrl,
   labs,
   providers,
   lockedLab,
@@ -257,6 +259,10 @@ export function ModelExplorer({
   best: known,
 }: {
   rows: ModelRow[];
+  /** Total models across the catalog when `rows` only includes tested models initially. */
+  totalCount?: number;
+  /** Optional static JSON endpoint to lazy-load all rows when switching to `scope = "all"`. */
+  allRowsUrl?: string;
   labs: Record<string, Brand>;
   providers: Record<string, Brand>;
   lockedLab?: string;
@@ -268,6 +274,9 @@ export function ModelExplorer({
   best?: Best;
 }) {
   const volume = useVolume();
+  const [rows, setRows] = useState<ModelRow[]>(initialRows);
+  const [loadingAll, setLoadingAll] = useState(false);
+  const loadedAll = useRef(!allRowsUrl);
   const [scope, setScope] = useState<Scope>(defaultScope);
   const [filters, setFilters] = useState<Filters>(BLANK);
   const [sort, setSort] = useState<Sort>(DEFAULT_SORT);
@@ -305,6 +314,26 @@ export function ModelExplorer({
     setReady(true);
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [defaultScope]);
+
+  useEffect(() => {
+    if (scope !== "all" || !allRowsUrl || loadedAll.current) return;
+    let cancelled = false;
+    setLoadingAll(true);
+    fetch(allRowsUrl)
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
+      .then((data: ModelRow[]) => {
+        if (cancelled) return;
+        loadedAll.current = true;
+        setRows(data);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoadingAll(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [allRowsUrl, scope]);
 
   useEffect(() => {
     if (!ready) return;
@@ -390,7 +419,8 @@ export function ModelExplorer({
             {tested.toLocaleString("en-US")} tested
           </button>
           <button type="button" className="tab" aria-pressed={scope === "all"} onClick={() => setScope("all")}>
-            All {rows.length.toLocaleString("en-US")}
+            All {(totalCount ?? rows.length).toLocaleString("en-US")}
+            {loadingAll ? "…" : ""}
           </button>
         </div>
         <VolumeControl />
