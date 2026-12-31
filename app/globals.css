@@ -978,11 +978,13 @@
   /* Edge to edge: the sheet bleeds through the page gutter; the first column re-aligns with it. */
   .sheet {
     position: relative;
-    height: 100%;
+    height: auto;
+    max-height: 68dvh;
     min-width: 0;
     margin-inline: -1rem;
     overflow: auto;
-    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: auto;
     background: var(--surface);
     border-block: 1px solid var(--line);
   }
@@ -997,7 +999,21 @@
 
   @media (min-width: 768px) {
     .sheet {
+      height: 100%;
+      max-height: none;
       margin-inline: -1.5rem;
+      overscroll-behavior: contain;
+    }
+
+    .sheet [data-pin] {
+      position: sticky;
+      left: 0;
+      z-index: 10;
+      box-shadow: inset -1px 0 0 var(--line);
+    }
+
+    .sheet th[data-head][data-pin] {
+      z-index: 30;
     }
 
     .sheet tr > :first-child {
@@ -1050,17 +1066,6 @@
   .sheet tbody tr:hover > td,
   .sheet tbody tr:hover > th {
     background: var(--hover);
-  }
-
-  .sheet [data-pin] {
-    position: sticky;
-    left: 0;
-    z-index: 10;
-    box-shadow: inset -1px 0 0 var(--line);
-  }
-
-  .sheet th[data-head][data-pin] {
-    z-index: 30;
   }
 
   .num {
