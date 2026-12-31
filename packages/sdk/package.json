@@ -1,5 +1,5 @@
 {
-  "name": "@oneatlas/models",
+  "name": "oneatlas-models",
   "version": "1.0.0",
   "description": "Type-safe SDK for querying the OneAtlas AI models, providers, pricing, and benchmarks API (5,828+ models).",
   "type": "module",
@@ -20,7 +20,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/amrendrapal03/oneatlasdev1.git",
+    "url": "git+https://github.com/amrendrapal03/oneatlasdev1.git",
     "directory": "packages/sdk"
   },
   "homepage": "https://oneatlas.dev/docs",
@@ -28,7 +28,15 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit"
   },
-  "keywords": ["ai", "llm", "models", "pricing", "benchmarks", "oneatlas", "models.dev"],
+  "keywords": [
+    "ai",
+    "llm",
+    "models",
+    "pricing",
+    "benchmarks",
+    "oneatlas",
+    "models.dev"
+  ],
   "license": "MIT",
   "devDependencies": {
     "typescript": "^5.0.0"

@@ -1,17 +1,17 @@
-# `@oneatlas/models`
+# `oneatlas-models`
 
 Type-safe TypeScript SDK for querying the OneAtlas AI models, providers, pricing, and benchmarks API (**5,828+ models** across **470+ providers**).
 
 ## Install
 
 ```bash
-npm install @oneatlas/models
+npm install oneatlas-models
 ```
 
 ## Usage
 
 ```ts
-import { createClient } from "@oneatlas/models";
+import { createClient } from "oneatlas-models";
 
 const client = createClient("https://oneatlas.dev");
 

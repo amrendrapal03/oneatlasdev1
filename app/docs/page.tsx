@@ -101,9 +101,9 @@ curl https://oneatlas.dev/oneatlas/svg/deepseek.svg`}</pre>
       </div>
 
       <div className="surface p-6 space-y-4">
-        <h2 className="text-lg font-semibold text-ink">TypeScript SDK (<code className="mono">@oneatlas/models</code>)</h2>
-        <pre className="overflow-x-auto rounded-lg bg-sunken p-4 text-xs mono text-ink">{`npm install @oneatlas/models`}</pre>
-        <pre className="overflow-x-auto rounded-lg bg-sunken p-4 text-xs mono text-ink">{`import { createClient } from "@oneatlas/models";
+        <h2 className="text-lg font-semibold text-ink">TypeScript SDK (<code className="mono">oneatlas-models</code>)</h2>
+        <pre className="overflow-x-auto rounded-lg bg-sunken p-4 text-xs mono text-ink">{`npm install oneatlas-models`}</pre>
+        <pre className="overflow-x-auto rounded-lg bg-sunken p-4 text-xs mono text-ink">{`import { createClient } from "oneatlas-models";
 
 const client = createClient("https://oneatlas.dev");
 
