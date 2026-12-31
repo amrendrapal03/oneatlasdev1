@@ -45,7 +45,7 @@ export async function onRequest(context) {
     const modelId = decodeURIComponent(url.pathname.replace(/^\/models\//, "").replace(/\/+$/, ""));
     const [fbRes, apiRes] = await Promise.all([
       context.env.ASSETS.fetch(new Request(new URL("/model/index.html", url.origin), context.request)),
-      context.env.ASSETS.fetch(new URL("/api.json", url.origin)),
+      context.env.ASSETS.fetch(new URL("/v1/directory.json", url.origin)),
     ]);
 
     let model = null;

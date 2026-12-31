@@ -50,7 +50,7 @@ export function CompareView() {
       .filter(Boolean)
       .slice(0, 4);
 
-    fetch("/models.json")
+    fetch("/v1/models.json")
       .then((r) => r.json())
       .then((json) => {
         const list: CompareModel[] = json.data || [];

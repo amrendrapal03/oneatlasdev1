@@ -45,14 +45,14 @@ export class OneAtlasClient {
   }
 
   async getApiCatalog(filter?: ModelFilter): Promise<ApiCatalogResponse> {
-    const res = await fetch(`${this.baseUrl}/api.json${buildQuery(filter)}`);
-    if (!res.ok) throw new Error(`OneAtlas /api.json failed: ${res.status}`);
+    const res = await fetch(`${this.baseUrl}/v1/directory.json${buildQuery(filter)}`);
+    if (!res.ok) throw new Error(`OneAtlas /v1/directory.json failed: ${res.status}`);
     return res.json() as Promise<ApiCatalogResponse>;
   }
 
   async listModels(filter?: ModelFilter): Promise<ModelsListResponse> {
-    const res = await fetch(`${this.baseUrl}/models.json${buildQuery(filter)}`);
-    if (!res.ok) throw new Error(`OneAtlas /models.json failed: ${res.status}`);
+    const res = await fetch(`${this.baseUrl}/v1/models.json${buildQuery(filter)}`);
+    if (!res.ok) throw new Error(`OneAtlas /v1/models.json failed: ${res.status}`);
     return res.json() as Promise<ModelsListResponse>;
   }
 
@@ -62,17 +62,17 @@ export class OneAtlasClient {
   }
 
   async listProviders(): Promise<{ total: number; data: ApiProvider[] }> {
-    const res = await fetch(`${this.baseUrl}/providers.json`);
-    if (!res.ok) throw new Error(`OneAtlas /providers.json failed: ${res.status}`);
+    const res = await fetch(`${this.baseUrl}/v1/providers.json`);
+    if (!res.ok) throw new Error(`OneAtlas /v1/providers.json failed: ${res.status}`);
     return res.json() as Promise<{ total: number; data: ApiProvider[] }>;
   }
 
   getProviderLogoUrl(providerId: string): string {
-    return `${this.baseUrl}/logos/${encodeURIComponent(providerId)}.svg`;
+    return `${this.baseUrl}/oneatlas/svg/${encodeURIComponent(providerId)}.svg`;
   }
 
   getLabLogoUrl(labId: string): string {
-    return `${this.baseUrl}/logos/labs/${encodeURIComponent(labId)}.svg`;
+    return `${this.baseUrl}/oneatlas/svg/${encodeURIComponent(labId)}.svg`;
   }
 }
 

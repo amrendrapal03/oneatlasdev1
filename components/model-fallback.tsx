@@ -37,7 +37,7 @@ export function ModelFallbackView() {
       setNotFound(true);
       return;
     }
-    fetch("/api.json")
+    fetch("/v1/directory.json")
       .then((r) => r.json())
       .then((json) => {
         const found = json.models?.[modelId];
