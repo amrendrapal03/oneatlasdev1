@@ -76,6 +76,7 @@ const modelsList = catalog.models.map((m) => {
       arena_elo: m.arenaElo ?? null,
     },
     logo_url: `${SITE_URL}/logos/${encodeURIComponent(m.lab)}.svg`,
+    lab_logo_url: `${SITE_URL}/logos/labs/${encodeURIComponent(m.lab)}.svg`,
     svg_url: `${SITE_URL}/oneatlas/svg/${encodeURIComponent(m.lab)}.svg`,
     url: `${SITE_URL}/models/${m.id}/`,
   };
@@ -119,6 +120,17 @@ fs.writeFileSync(
 );
 
 fs.writeFileSync(
+  path.join(PUBLIC_DIR, "catalog.json"),
+  JSON.stringify({
+    version: "1.0",
+    generatedAt,
+    labs: catalog.labs,
+    providers: providersMap,
+    models: modelsMap,
+  })
+);
+
+fs.writeFileSync(
   path.join(PUBLIC_DIR, "index.json"),
   JSON.stringify({
     version: "1.0",
@@ -129,8 +141,10 @@ fs.writeFileSync(
     endpoints: {
       api: `${SITE_URL}/api.json`,
       models: `${SITE_URL}/models.json`,
+      catalog: `${SITE_URL}/catalog.json`,
       providers: `${SITE_URL}/providers.json`,
-      logos: `${SITE_URL}/logos/{id}.svg`,
+      logos: `${SITE_URL}/logos/{provider}.svg`,
+      lab_logos: `${SITE_URL}/logos/labs/{lab}.svg`,
       svg: `${SITE_URL}/oneatlas/svg/{id}.svg`,
     },
   })

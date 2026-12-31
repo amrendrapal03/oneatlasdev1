@@ -1,0 +1,23 @@
+{
+  "name": "@oneatlas/models",
+  "version": "1.0.0",
+  "description": "Type-safe SDK for querying the OneAtlas AI models, providers, pricing, and benchmarks API (5,828+ models).",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": ["ai", "llm", "models", "pricing", "benchmarks", "oneatlas", "models.dev"],
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  }
+}

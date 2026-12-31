@@ -23,9 +23,11 @@ All endpoints return JSON with `Access-Control-Allow-Origin: *` and `Cache-Contr
 | `GET /index.json` | Lightweight manifest with catalog counts and endpoint URLs |
 | `GET /api.json` | Full keyed catalog (`providers` + `models` map), filterable via query params |
 | `GET /models.json` | Array of all **5,828** unique models with filtering and pagination |
+| `GET /catalog.json` | Combined `labs` + `providers` + `models` catalog in one response |
 | `GET /providers.json` | All **470** providers with documentation links, env keys, and logo URLs |
-| `GET /oneatlas/svg/{id}.svg` | Self-hosted provider/lab SVG logo (`image/svg+xml`) |
-| `GET /logos/{id}.svg` | Direct static SVG logo path |
+| `GET /logos/{provider}.svg` | Provider SVG logo (`image/svg+xml`) |
+| `GET /logos/labs/{lab}.svg` | Lab SVG logo (`image/svg+xml`) |
+| `GET /oneatlas/svg/{id}.svg` | Alias SVG endpoint (`image/svg+xml`) |
 
 ### Query Parameters (`/api.json` & `/models.json`)
 
@@ -63,6 +65,20 @@ curl https://oneatlas.dev/oneatlas/svg/openai.svg
 ```ts
 const res = await fetch("https://oneatlas.dev/models.json?reasoning=true&max_price=2.0&limit=10");
 const { total, data } = await res.json();
+```
+
+---
+
+## Type-Safe SDK (`@oneatlas/models`)
+
+Located in [`packages/sdk/`](./packages/sdk) — query the API with full TypeScript types:
+
+```ts
+import { createClient } from "@oneatlas/models";
+
+const client = createClient("https://oneatlas.dev");
+const { data } = await client.listModels({ reasoning: true, open_weights: true, limit: 20 });
+const logo = client.getLabLogoUrl("openai");
 ```
 
 ---

@@ -1,8 +1,12 @@
 export async function onRequest(context) {
   const url = new URL(context.request.url);
 
-  // Rewrite /oneatlas/svg/{id}.svg or /svg/{id}.svg -> /logos/{id}.svg
-  if (url.pathname.startsWith("/oneatlas/svg/") || url.pathname.startsWith("/svg/")) {
+  // Rewrite /oneatlas/svg/{id}.svg, /svg/{id}.svg, or /logos/labs/{lab}.svg -> /logos/{id}.svg
+  if (
+    url.pathname.startsWith("/oneatlas/svg/") ||
+    url.pathname.startsWith("/svg/") ||
+    url.pathname.startsWith("/logos/labs/")
+  ) {
     const file = url.pathname.split("/").pop();
     const logoUrl = new URL(`/logos/${file}`, url.origin);
     const res = await context.env.ASSETS.fetch(new Request(logoUrl, context.request));
