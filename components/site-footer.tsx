@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
-import { snapshotDate } from "@/lib/data";
 import { NAV, site } from "@/lib/site";
 
 export function SiteFooter() {
@@ -18,7 +17,6 @@ export function SiteFooter() {
             </Link>
           ))}
         </nav>
-        <p className="mono text-[0.72rem] text-faint">Updated {snapshotDate()}</p>
       </div>
     </footer>
   );

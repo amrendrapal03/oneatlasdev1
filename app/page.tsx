@@ -50,8 +50,7 @@ function Heading({ stats, releases, shares }: { stats: readonly (readonly [strin
   return (
     <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_32rem] xl:grid-cols-[minmax(0,1fr)_36rem]">
       <div className="max-w-2xl">
-        <p className="text-[0.82rem] font-medium text-muted">{`Updated ${snapshotDate()}`}</p>
-        <h1 className="hero-title mt-3">Every AI model, compared.</h1>
+        <h1 className="hero-title">Every AI model, compared.</h1>
         <p className="mt-4 max-w-xl text-[1.02rem] leading-relaxed text-ink-2">
           Specs, pricing, capabilities, and providers in one place. Sort any column, filter to what you need, and open a model for the full
           record.
