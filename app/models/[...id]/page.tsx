@@ -43,7 +43,7 @@ function resolve(id: string[]) {
 export function generateStaticParams() {
   // Cap static detail pages to stay under Cloudflare Pages' 20,000-file limit
   // while keeping all 5,828 models in catalog, search, labs, providers & rankings.
-  return listModels().slice(0, 2200).map((model) => ({ id: model.id.split("/") }));
+  return listModels().slice(0, 1800).map((model) => ({ id: model.id.split("/") }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
